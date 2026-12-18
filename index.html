@@ -103,7 +103,27 @@ h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.08; }
         <div class="go"><span>Abrir descriptiva <b aria-hidden="true">→</b></span></div>
       </div>
     </a>
-
+    <a class="tool" href="test-t.html">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 440 190" role="img">
+          <path class="tail" d="M60,160 L60,159.4 L72,158.6 L84,157.2 L96,154.8 L108,150.6 L108,160 Z"/>
+          <path class="tail" d="M332,160 L332,150.6 L344,154.8 L356,157.2 L368,158.6 L380,159.4 L380,160 Z"/>
+          <path class="curve" d="M40,160 C100,158 150,150 175,110 C195,76 205,36 220,36 C235,36 245,76 265,110 C290,150 340,158 400,160"/>
+          <line class="base" x1="40" x2="400" y1="160" y2="160"/>
+          <line class="obs" x1="352" x2="352" y1="20" y2="160"/>
+          <text class="strong" x="352" y="14" text-anchor="middle">t observado</text>
+          <text x="220" y="180" text-anchor="middle">p-valor = área naranja</text>
+          <line class="zero" x1="220" x2="220" y1="46" y2="160"/>
+        </svg>
+      </div>
+      <div class="body">
+        <h2>Test t de Student</h2>
+        <p class="when">Para comparar una media con un valor de referencia, o las medias de dos grupos.</p>
+        <p>Primero busca atípicos y evalúa la normalidad. En dos muestras, decide entre Student y Welch según la homogeneidad de varianzas, y dibuja el p-valor sobre la distribución t.</p>
+        <ul class="chips"><li>Una y dos muestras</li><li>Grubbs</li><li>Shapiro-Wilk</li><li>Levene</li><li>Student o Welch</li></ul>
+        <div class="go"><span>Abrir test t <b aria-hidden="true">→</b></span></div>
+      </div>
+    </a>
     <a class="tool" href="anova-tukey.html">
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 440 190" role="img">
@@ -134,29 +154,6 @@ h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.08; }
         <div class="go"><span>Abrir ANOVA <b aria-hidden="true">→</b></span></div>
       </div>
     </a>
-
-    <a class="tool" href="test-t.html">
-      <div class="art" aria-hidden="true">
-        <svg viewBox="0 0 440 190" role="img">
-          <path class="tail" d="M60,160 L60,159.4 L72,158.6 L84,157.2 L96,154.8 L108,150.6 L108,160 Z"/>
-          <path class="tail" d="M332,160 L332,150.6 L344,154.8 L356,157.2 L368,158.6 L380,159.4 L380,160 Z"/>
-          <path class="curve" d="M40,160 C100,158 150,150 175,110 C195,76 205,36 220,36 C235,36 245,76 265,110 C290,150 340,158 400,160"/>
-          <line class="base" x1="40" x2="400" y1="160" y2="160"/>
-          <line class="obs" x1="352" x2="352" y1="20" y2="160"/>
-          <text class="strong" x="352" y="14" text-anchor="middle">t observado</text>
-          <text x="220" y="180" text-anchor="middle">p-valor = área naranja</text>
-          <line class="zero" x1="220" x2="220" y1="46" y2="160"/>
-        </svg>
-      </div>
-      <div class="body">
-        <h2>Test t de Student</h2>
-        <p class="when">Para comparar una media con un valor de referencia, o las medias de dos grupos.</p>
-        <p>Primero busca atípicos y evalúa la normalidad. En dos muestras, decide entre Student y Welch según la homogeneidad de varianzas, y dibuja el p-valor sobre la distribución t.</p>
-        <ul class="chips"><li>Una y dos muestras</li><li>Grubbs</li><li>Shapiro-Wilk</li><li>Levene</li><li>Student o Welch</li></ul>
-        <div class="go"><span>Abrir test t <b aria-hidden="true">→</b></span></div>
-      </div>
-    </a>
-
     <a class="tool" href="exactitud.html">
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 440 190" role="img">
@@ -178,25 +175,6 @@ h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.08; }
         <div class="go"><span>Abrir exactitud <b aria-hidden="true">→</b></span></div>
       </div>
     </a>
-
-    <a class="tool" href="regresion.html">
-      <div class="art" aria-hidden="true">
-        <svg viewBox="0 0 440 190" role="img">
-          <line class="grid" x1="40" x2="430" y1="40" y2="40"/><line class="grid" x1="40" x2="430" y1="90" y2="90"/><line class="base" x1="40" x2="430" y1="160" y2="160"/>
-          <polygon points="60,150 420,35 420,75 60,170" fill="var(--accent)" opacity=".15"/>
-          <line class="mean" x1="60" x2="420" y1="160" y2="55"/>
-          <circle class="pt" cx="90" cy="148" r="5"/><circle class="pt" cx="140" cy="138" r="5"/><circle class="pt" cx="190" cy="118" r="5"/><circle class="pt" cx="250" cy="108" r="5"/><circle class="pt" cx="310" cy="86" r="5"/><circle class="pt" cx="370" cy="72" r="5"/>
-          <text class="strong" x="60" y="30">y = a + b·x</text>
-        </svg>
-      </div>
-      <div class="body">
-        <h2>Regresión lineal</h2>
-        <p class="when">Para curvas de calibración, adiciones estándar y comparación de rectas, según Miller y Miller.</p>
-        <p>Ajusta la recta con errores estándar e intervalos de confianza, evalúa la falta de ajuste, interpola la muestra problema y calcula los límites de detección. También ofrece regresión ponderada y robusta.</p>
-        <ul class="chips"><li>Calibración</li><li>Adiciones estándar</li><li>Ponderada</li><li>Robusta</li><li>LD y LC</li></ul>
-        <div class="go"><span>Abrir regresión <b aria-hidden="true">→</b></span></div>
-      </div>
-    </a>
     <a class="tool" href="incertidumbre.html">
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 440 190" role="img">
@@ -216,6 +194,24 @@ h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.08; }
         <p>Define el modelo, asigna a cada magnitud sus fuentes tipo A y tipo B con su distribución (purezas, tolerancias, certificados, repetibilidad), obtiene el presupuesto, el diagrama de Ishikawa y valida con Monte Carlo.</p>
         <ul class="chips"><li>Tipo A y B</li><li>Propagación GUM</li><li>Ishikawa</li><li>Welch-Satterthwaite</li><li>Monte Carlo</li></ul>
         <div class="go"><span>Abrir incertidumbre <b aria-hidden="true">→</b></span></div>
+      </div>
+    </a>
+    <a class="tool" href="regresion.html">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 440 190" role="img">
+          <line class="grid" x1="40" x2="430" y1="40" y2="40"/><line class="grid" x1="40" x2="430" y1="90" y2="90"/><line class="base" x1="40" x2="430" y1="160" y2="160"/>
+          <polygon points="60,150 420,35 420,75 60,170" fill="var(--accent)" opacity=".15"/>
+          <line class="mean" x1="60" x2="420" y1="160" y2="55"/>
+          <circle class="pt" cx="90" cy="148" r="5"/><circle class="pt" cx="140" cy="138" r="5"/><circle class="pt" cx="190" cy="118" r="5"/><circle class="pt" cx="250" cy="108" r="5"/><circle class="pt" cx="310" cy="86" r="5"/><circle class="pt" cx="370" cy="72" r="5"/>
+          <text class="strong" x="60" y="30">y = a + b·x</text>
+        </svg>
+      </div>
+      <div class="body">
+        <h2>Regresión lineal</h2>
+        <p class="when">Para curvas de calibración, adiciones estándar y comparación de rectas, según Miller y Miller.</p>
+        <p>Ajusta la recta con errores estándar e intervalos de confianza, evalúa la falta de ajuste, interpola la muestra problema y calcula los límites de detección. También ofrece regresión ponderada y robusta.</p>
+        <ul class="chips"><li>Calibración</li><li>Adiciones estándar</li><li>Ponderada</li><li>Robusta</li><li>LD y LC</li></ul>
+        <div class="go"><span>Abrir regresión <b aria-hidden="true">→</b></span></div>
       </div>
     </a>
   </main>
