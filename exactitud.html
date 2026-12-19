@@ -250,7 +250,7 @@ html.proyector svg text { font-weight: 500; }
         <h2 id="h-dep">Depurar una serie</h2>
         <p class="hint">Probá aquí cualquier serie numérica: se buscan atípicos, se evalúa la normalidad y se decide si corresponde el enfoque paramétrico o el robusto. Los casos 1 a 3 aplican la misma depuración a sus propios datos.</p>
         <div class="field"><label for="d-ex">Ejemplo</label>
-          <select id="d-ex"><option value="0">Datos normales, sin atípicos</option><option value="1">Con un valor atípico</option><option value="2">Distribución asimétrica (no normal)</option><option value="3">Con dos valores atípicos</option></select></div>
+          <select id="d-ex"><option value="-1" selected>Mis propios datos</option><option value="0">Datos normales, sin atípicos</option><option value="1">Con un valor atípico</option><option value="2">Distribución asimétrica (no normal)</option><option value="3">Con dos valores atípicos</option></select></div>
         <div class="field"><label for="d-vals">Valores</label><textarea id="d-vals" rows="7" spellcheck="false"></textarea><span class="count" id="d-count"></span></div>
         <div class="row"><button type="button" id="d-load">Cargar ejemplo</button><button type="button" id="d-clear">Limpiar</button></div>
         <p class="hint">Separá los valores con espacios, saltos de línea o punto y coma. El decimal puede ser coma o punto.</p>
@@ -267,7 +267,7 @@ html.proyector svg text { font-weight: 500; }
     <section class="panel" aria-labelledby="h-c1">
       <h2 id="h-c1">Material de referencia certificado</h2>
       <div class="field"><label for="c1-ex">Ejemplo</label>
-        <select id="c1-ex"><option value="0">Sin sesgo: resultado compatible</option><option value="1">Sesgo positivo (el laboratorio sobreestima)</option><option value="2">Sesgo negativo con buena precisión</option><option value="3">Con un valor atípico</option></select></div>
+        <select id="c1-ex"><option value="-1" selected>Mis propios datos</option><option value="0">Sin sesgo: resultado compatible</option><option value="1">Sesgo positivo (el laboratorio sobreestima)</option><option value="2">Sesgo negativo con buena precisión</option><option value="3">Con un valor atípico</option></select></div>
       <div class="field"><label for="c1-vals">Réplicas del laboratorio</label><textarea id="c1-vals" rows="6" spellcheck="false"></textarea><span class="count" id="c1-count"></span></div>
       <div class="two">
         <div class="field"><label for="c1-xref">Valor certificado (x_ref)</label><input id="c1-xref" inputmode="decimal" autocomplete="off"></div>
@@ -286,7 +286,7 @@ html.proyector svg text { font-weight: 500; }
     <section class="panel" aria-labelledby="h-c2">
       <h2 id="h-c2">Fortificación y recuperación</h2>
       <div class="field"><label for="c2-ex">Ejemplo</label>
-        <select id="c2-ex"><option value="0">Recuperación aceptable</option><option value="1">Recuperación baja</option><option value="2">Buena recuperación, precisión deficiente</option><option value="3">Datos no normales (enfoque robusto)</option></select></div>
+        <select id="c2-ex"><option value="-1" selected>Mis propios datos</option><option value="0">Recuperación aceptable</option><option value="1">Recuperación baja</option><option value="2">Buena recuperación, precisión deficiente</option><option value="3">Datos no normales (enfoque robusto)</option></select></div>
       <div class="field"><label for="c2-base">Muestra sin fortificar (blanco de matriz)</label><textarea id="c2-base" rows="4" spellcheck="false"></textarea><span class="count" id="c2-bcount"></span></div>
       <div class="field"><label for="c2-spk">Muestra fortificada</label><textarea id="c2-spk" rows="5" spellcheck="false"></textarea><span class="count" id="c2-scount"></span></div>
       <div class="two">
@@ -306,7 +306,7 @@ html.proyector svg text { font-weight: 500; }
     <section class="panel" aria-labelledby="h-c3">
       <h2 id="h-c3">Comparación de dos métodos</h2>
       <div class="field"><label for="c3-ex">Ejemplo</label>
-        <select id="c3-ex"><option value="0">Métodos equivalentes</option><option value="1">Sesgo proporcional (pendiente ≠ 1)</option><option value="2">Sesgo constante (ordenada ≠ 0)</option><option value="3">Un par con diferencia atípica</option></select></div>
+        <select id="c3-ex"><option value="-1" selected>Mis propios datos</option><option value="0">Métodos equivalentes</option><option value="1">Sesgo proporcional (pendiente ≠ 1)</option><option value="2">Sesgo constante (ordenada ≠ 0)</option><option value="3">Un par con diferencia atípica</option></select></div>
       <div class="two">
         <div class="field"><label for="c3-x">Método estándar (X)</label><textarea id="c3-x" rows="9" spellcheck="false"></textarea><span class="count" id="c3-xc"></span></div>
         <div class="field"><label for="c3-y">Método propuesto (Y)</label><textarea id="c3-y" rows="9" spellcheck="false"></textarea><span class="count" id="c3-yc"></span></div>
@@ -1805,10 +1805,22 @@ const sched = () => { clearTimeout(tm); tm = setTimeout(runAll, 200); };
 ['#g-conf', '#g-out', '#g-mode', '#g-thompson', '#c1-unit', '#c2-unit'].forEach(s => $(s).addEventListener('change', runAll));
 $('#c1-unit').innerHTML = unitOptions('mgkg'); $('#c2-unit').innerHTML = unitOptions('mgkg');
 
-function loadDep() { $('#d-vals').value = EX_DEP[Number($('#d-ex').value)]; runAll(); }
-function loadC1() { const e = EX1[Number($('#c1-ex').value)]; $('#c1-vals').value = nl(e.x); $('#c1-xref').value = String(e.xref); $('#c1-U').value = String(e.U); $('#c1-k').value = String(e.k); $('#c1-unit').value = e.unit; runAll(); }
-function loadC2() { const e = EX2[Number($('#c2-ex').value)]; $('#c2-base').value = nl(e.base); $('#c2-spk').value = nl(e.spk); $('#c2-add').value = String(e.add); $('#c2-rmin').value = String(e.rmin); $('#c2-rmax').value = String(e.rmax); $('#c2-unit').value = 'mgkg'; runAll(); }
-function loadC3() { const e = EX3[Number($('#c3-ex').value)]; $('#c3-x').value = nl(e.x); $('#c3-y').value = nl(e.y); runAll(); }
+function loadDep_() { $('#d-vals').value = EX_DEP[Number($('#d-ex').value)]; runAll(); }
+function loadC1_() { const e = EX1[Number($('#c1-ex').value)]; $('#c1-vals').value = nl(e.x); $('#c1-xref').value = String(e.xref); $('#c1-U').value = String(e.U); $('#c1-k').value = String(e.k); $('#c1-unit').value = e.unit; runAll(); }
+function loadC2_() { const e = EX2[Number($('#c2-ex').value)]; $('#c2-base').value = nl(e.base); $('#c2-spk').value = nl(e.spk); $('#c2-add').value = String(e.add); $('#c2-rmin').value = String(e.rmin); $('#c2-rmax').value = String(e.rmax); $('#c2-unit').value = 'mgkg'; runAll(); }
+function loadC3_() { const e = EX3[Number($('#c3-ex').value)]; $('#c3-x').value = nl(e.x); $('#c3-y').value = nl(e.y); runAll(); }
+function propios(sel, fn, ids) {
+  return function (ev) {
+    const s = $(sel); let i = Number(s.value);
+    if (i < 0 && ev && ev.type === 'click') { s.value = '0'; i = 0; }  // el botón carga el primer ejemplo
+    if (i < 0) { ids.forEach(d => { $(d).value = ''; }); runAll(); if (ev) $(ids[0]).focus(); return; }
+    fn();
+  };
+}
+const loadDep = propios('#d-ex', loadDep_, ['#d-vals']);
+const loadC1 = propios('#c1-ex', loadC1_, ['#c1-vals', '#c1-xref', '#c1-U', '#c1-k']);
+const loadC2 = propios('#c2-ex', loadC2_, ['#c2-base', '#c2-spk', '#c2-add', '#c2-rmin', '#c2-rmax']);
+const loadC3 = propios('#c3-ex', loadC3_, ['#c3-x', '#c3-y']);
 $('#d-load').addEventListener('click', loadDep); $('#d-ex').addEventListener('change', loadDep);
 $('#c1-load').addEventListener('click', loadC1); $('#c1-ex').addEventListener('change', loadC1);
 $('#c2-load').addEventListener('click', loadC2); $('#c2-ex').addEventListener('change', loadC2);

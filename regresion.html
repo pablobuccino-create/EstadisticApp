@@ -253,7 +253,7 @@ html.proyector svg text { font-weight: 500; }
     <section class="panel" aria-labelledby="h-cal">
       <h2 id="h-cal">Curva de calibración</h2>
       <div class="field"><label for="cal-ex">Ejemplo</label>
-        <select id="cal-ex"><option value="0">Fluorescencia: calibración lineal</option><option value="1">Con réplicas</option><option value="2">Con curvatura (falta de ajuste)</option><option value="3">Con un punto atípico</option></select></div>
+        <select id="cal-ex"><option value="-1" selected>Mis propios datos</option><option value="0">Fluorescencia: calibración lineal</option><option value="1">Con réplicas</option><option value="2">Con curvatura (falta de ajuste)</option><option value="3">Con un punto atípico</option></select></div>
       <div class="field"><label for="cal-data">Datos: x e y en cada línea</label><textarea id="cal-data" rows="9" spellcheck="false"></textarea><span class="count" id="cal-count"></span></div>
       <div class="two">
         <div class="field"><label for="cal-xn">Nombre de x</label><input id="cal-xn" autocomplete="off"></div>
@@ -272,7 +272,7 @@ html.proyector svg text { font-weight: 500; }
     <section class="panel" aria-labelledby="h-add">
       <h2 id="h-add">Método de las adiciones estándar</h2>
       <div class="field"><label for="add-ex">Ejemplo</label>
-        <select id="add-ex"><option value="0">Cinco adiciones, buena linealidad</option><option value="1">Pocas adiciones y más dispersión</option></select></div>
+        <select id="add-ex"><option value="-1" selected>Mis propios datos</option><option value="0">Cinco adiciones, buena linealidad</option><option value="1">Pocas adiciones y más dispersión</option></select></div>
       <div class="field"><label for="add-data">Datos: concentración añadida y señal</label><textarea id="add-data" rows="8" spellcheck="false"></textarea><span class="count" id="add-count"></span></div>
       <div class="two">
         <div class="field"><label for="add-xn">Unidad de la adición</label><input id="add-xn" autocomplete="off"></div>
@@ -288,7 +288,7 @@ html.proyector svg text { font-weight: 500; }
     <section class="panel" aria-labelledby="h-w">
       <h2 id="h-w">Regresión ponderada</h2>
       <div class="field"><label for="w-ex">Ejemplo</label>
-        <select id="w-ex"><option value="0">Dispersión creciente con la concentración</option><option value="1">Dispersión constante</option></select></div>
+        <select id="w-ex"><option value="-1" selected>Mis propios datos</option><option value="0">Dispersión creciente con la concentración</option><option value="1">Dispersión constante</option></select></div>
       <div class="field"><label for="w-data">Datos: x y réplicas de y en cada línea</label><textarea id="w-data" rows="9" spellcheck="false"></textarea><span class="count" id="w-count"></span></div>
       <div class="field"><label for="w-y0">Señal de la muestra problema (réplicas de y₀)</label><textarea id="w-y0" rows="2" spellcheck="false"></textarea></div>
       <div class="row"><button type="button" id="w-load">Cargar ejemplo</button><button type="button" id="w-clear">Limpiar</button></div>
@@ -301,7 +301,7 @@ html.proyector svg text { font-weight: 500; }
     <section class="panel" aria-labelledby="h-rb">
       <h2 id="h-rb">Regresión robusta</h2>
       <div class="field"><label for="rb-ex">Ejemplo</label>
-        <select id="rb-ex"><option value="0">Un punto atípico</option><option value="1">Sin atípicos</option><option value="2">Dos puntos atípicos</option></select></div>
+        <select id="rb-ex"><option value="-1" selected>Mis propios datos</option><option value="0">Un punto atípico</option><option value="1">Sin atípicos</option><option value="2">Dos puntos atípicos</option></select></div>
       <div class="field"><label for="rb-data">Datos: x e y en cada línea</label><textarea id="rb-data" rows="9" spellcheck="false"></textarea><span class="count" id="rb-count"></span></div>
       <div class="row"><button type="button" id="rb-load">Cargar ejemplo</button><button type="button" id="rb-clear">Limpiar</button></div>
       <p class="hint">Compara la recta de mínimos cuadrados con tres métodos resistentes a atípicos: mediana de pendientes de Theil-Sen, mediana repetida de Siegel y mediana mínima de cuadrados (LMS).</p>
@@ -1551,10 +1551,22 @@ window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 let tm; const sched = () => { clearTimeout(tm); tm = setTimeout(runAll, 200); };
 ['#cal-data', '#cal-xn', '#cal-yn', '#cal-y0', '#add-data', '#add-xn', '#add-yn', '#w-data', '#w-y0', '#rb-data'].forEach(s => $(s).addEventListener('input', sched));
 ['#g-conf', '#cal-band'].forEach(s => $(s).addEventListener('change', runAll));
-function loadCal() { const e = EX_CAL[Number($('#cal-ex').value)]; $('#cal-data').value = rowsText(e.d); $('#cal-y0').value = e.y0; $('#cal-xn').value = e.xn; $('#cal-yn').value = e.yn; runAll(); }
-function loadAdd() { const e = EX_ADD[Number($('#add-ex').value)]; $('#add-data').value = rowsText(e.d); $('#add-xn').value = e.xn; $('#add-yn').value = e.yn; runAll(); }
-function loadW() { const e = EX_W[Number($('#w-ex').value)]; $('#w-data').value = rowsText(e.d); $('#w-y0').value = e.y0; runAll(); }
-function loadRb() { $('#rb-data').value = rowsText(EX_RB[Number($('#rb-ex').value)]); runAll(); }
+function loadCal_() { const e = EX_CAL[Number($('#cal-ex').value)]; $('#cal-data').value = rowsText(e.d); $('#cal-y0').value = e.y0; $('#cal-xn').value = e.xn; $('#cal-yn').value = e.yn; runAll(); }
+function loadAdd_() { const e = EX_ADD[Number($('#add-ex').value)]; $('#add-data').value = rowsText(e.d); $('#add-xn').value = e.xn; $('#add-yn').value = e.yn; runAll(); }
+function loadW_() { const e = EX_W[Number($('#w-ex').value)]; $('#w-data').value = rowsText(e.d); $('#w-y0').value = e.y0; runAll(); }
+function loadRb_() { $('#rb-data').value = rowsText(EX_RB[Number($('#rb-ex').value)]); runAll(); }
+function propios(sel, fn, ids) {
+  return function (ev) {
+    const s = $(sel); let i = Number(s.value);
+    if (i < 0 && ev && ev.type === 'click') { s.value = '0'; i = 0; }  // el botón carga el primer ejemplo
+    if (i < 0) { ids.forEach(d => { $(d).value = ''; }); runAll(); if (ev) $(ids[0]).focus(); return; }
+    fn();
+  };
+}
+const loadCal = propios('#cal-ex', loadCal_, ['#cal-data', '#cal-y0', '#cal-xn', '#cal-yn']);
+const loadAdd = propios('#add-ex', loadAdd_, ['#add-data', '#add-xn', '#add-yn']);
+const loadW = propios('#w-ex', loadW_, ['#w-data', '#w-y0']);
+const loadRb = propios('#rb-ex', loadRb_, ['#rb-data']);
 [['cal', loadCal], ['add', loadAdd], ['w', loadW], ['rb', loadRb]].forEach(([k, fn]) => { $('#' + k + '-load').addEventListener('click', fn); $('#' + k + '-ex').addEventListener('change', fn); });
 [['cal', '#cal-data'], ['add', '#add-data'], ['w', '#w-data'], ['rb', '#rb-data']].forEach(([k, sel]) => $('#' + k + '-clear').addEventListener('click', () => { $(sel).value = ''; runAll(); $(sel).focus(); }));
 function excludeWorst() {

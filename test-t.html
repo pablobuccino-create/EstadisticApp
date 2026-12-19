@@ -1277,10 +1277,8 @@ if (window.ResizeObserver) {
   }).observe(document.querySelector('.wrap'));
 } else window.addEventListener('resize', () => { draw1(); draw2(); });
 
-$('#v1-vals').value = SAMPLE1;
-$('#v2-x1').value = SAMPLE2.x1;
-$('#v2-x2').value = SAMPLE2.x2;
-run1(); run2();
+$('#v1-name').value = ''; $('#v1-mu').value = '';
+run1(); run2();  // arranca vacío: el usuario ingresa sus datos o carga el ejemplo con el botón
 showTab(location.hash.slice(1));
 </script>
 <script>

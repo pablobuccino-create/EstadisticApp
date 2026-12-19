@@ -988,8 +988,8 @@ $('#sample').addEventListener('click', () => { setNote(SAMPLE_NOTE); renderGroup
 $('#clear').addEventListener('click', () => { setNote(''); renderGroups([{ name: 'Grupo 1', text: '' }, { name: 'Grupo 2', text: '' }]); });
 $('#paste-go').addEventListener('click', () => { setNote(''); importTable(); });
 
-setNote(SAMPLE_NOTE);
-renderGroups(SAMPLE);
+setNote('');
+renderGroups([{ name: 'Grupo 1', text: '' }, { name: 'Grupo 2', text: '' }]);  // arranca vacío; el ejemplo se carga con el botón
 </script>
 <script>
 /* Compone las ecuaciones LaTeX cada vez que cambia el contenido */

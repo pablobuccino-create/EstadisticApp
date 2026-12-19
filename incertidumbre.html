@@ -316,10 +316,10 @@ html.proyector svg text { font-weight: 500; }
       <div class="mgrid">
         <div class="field"><label for="m-ex">Ejemplo</label>
           <select id="m-ex">
+            <option value="3" selected>Mis propios datos (plantilla en blanco)</option>
             <option value="0">Preparación de un patrón de calibración (m·P/V)</option>
             <option value="1">Estandarización de NaOH con KHP (valoración)</option>
             <option value="2">Ensayo por HPLC de un comprimido (patrón externo)</option>
-            <option value="3">En blanco (empezar de cero)</option>
           </select></div>
         <div class="field"><label for="m-name">Mensurando</label><input id="m-name" autocomplete="off"></div>
         <div class="field"><label for="m-unit">Unidad del resultado</label><input id="m-unit" autocomplete="off"></div>
@@ -1136,7 +1136,7 @@ const EXAMPLES = [
     VR('x', 'Primera magnitud', '10', '', [C('rect', 'Tolerancia', { a: '0.05' })]),
     VR('y', 'Segunda magnitud', '2', '', [C('sd', 'Repetibilidad', { a: '0.01', n: '6', m: '1' })])] })
 ];
-let S = Object.assign({ level: 0.95, kmode: 'student', corr: [], pareto: 'comp', mcN: 100000, mcSeed: 1 }, EXAMPLES[0]());
+let S = Object.assign({ level: 0.95, kmode: 'student', corr: [], pareto: 'comp', mcN: 100000, mcSeed: 1 }, EXAMPLES[3]());
 let B = null, MC = null, mcStale = true, TAB = 'modelo';
 const varById = id => S.vars.find(v => v.id === id);
 const compBy = id => { for (const v of S.vars) { const c = v.comps.find(c => c.id === id); if (c) return { v, c }; } return null; };
