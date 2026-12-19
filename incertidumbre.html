@@ -1178,7 +1178,7 @@ function varHTML(v, i) {
     '<div class="field"><label>Valor ' + L('x_i') + '</label><input data-f="val" value="' + esc(v.val) + '" inputmode="decimal" autocomplete="off"' + (v.useMean && hasRep ? ' disabled' : '') + '></div>' +
     '<div class="field"><label>Unidad</label><input data-f="unit" value="' + esc(v.unit) + '" autocomplete="off"></div>' +
     '<button type="button" class="icon-btn" data-act="delvar" aria-label="Eliminar magnitud ' + esc(v.sym) + '">✕</button></div>' +
-    (hasRep ? '<label class="chk"><input type="checkbox" data-f="useMean"' + (v.useMean ? ' checked' : '') + '> El valor de la magnitud es la media de los replicados</label>' : '') +
+    (hasRep ? '<label class="chk"><input type="checkbox" data-f="useMean"' + (v.useMean ? ' checked' : '') + '> El valor de la magnitud es el promedio de los replicados</label>' : '') +
     '<div class="comps">' + v.comps.map(compHTML).join('') + '</div>' +
     '<div class="vin-f"><select data-act="addcomp" aria-label="Añadir fuente de incertidumbre"><option value="">+ Añadir fuente de incertidumbre…</option>' + kindOptions('') + '</select>' +
     '<span class="vsum" data-vsum="' + v.id + '"></span></div></article>';

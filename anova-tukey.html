@@ -216,7 +216,7 @@ html.proyector svg text { font-weight: 500; }
   <header>
     <a class="back" href="index.html">← Todas las herramientas</a>
     <h1>ANOVA de un factor</h1>
-    <p class="sub">Compará las medias de varios grupos y averiguá cuáles difieren entre sí con la prueba post hoc de Tukey (HSD).</p>
+    <p class="sub">Compará los promedios de varios grupos y averiguá cuáles difieren entre sí con la prueba post hoc de Tukey (HSD).</p>
   </header>
 
   <main class="layout">
@@ -256,9 +256,9 @@ html.proyector svg text { font-weight: 500; }
       <p><strong>Tabla ANOVA de un factor</strong> con k grupos, N datos en total y n<sub>i</sub> datos por grupo.</p>
       <div class="formula">\(\displaystyle SC_{\text{entre}} = \sum_{i=1}^{k} n_i\,(\bar{x}_i - \bar{x})^2,\qquad SC_{\text{dentro}} = \sum_{i=1}^{k}\sum_{j=1}^{n_i} (x_{ij} - \bar{x}_i)^2\)</div>
       <div class="formula">\(\displaystyle CM = \frac{SC}{gl},\qquad gl_{\text{entre}} = k-1,\quad gl_{\text{dentro}} = N-k,\qquad F = \frac{CM_{\text{entre}}}{CM_{\text{dentro}}}\)</div>
-      <p><strong>Tukey HSD (Tukey-Kramer si los grupos tienen distinto tamaño).</strong> Dos medias difieren si su diferencia supera el valor crítico:</p>
+      <p><strong>Tukey HSD (Tukey-Kramer si los grupos tienen distinto tamaño).</strong> Dos promedios difieren si su diferencia supera el valor crítico:</p>
       <div class="formula">\(\displaystyle HSD_{ij} = q_{\alpha;\,k,\,N-k}\,\sqrt{\frac{CM_{\text{dentro}}}{2}\left(\frac{1}{n_i} + \frac{1}{n_j}\right)}\)</div>
-      <p><strong>Intervalo de confianza de cada media</strong> y <strong>tamaño del efecto</strong>:</p>
+      <p><strong>Intervalo de confianza de cada promedio</strong> y <strong>tamaño del efecto</strong>:</p>
       <div class="formula">\(\displaystyle \bar{x}_i \pm t_{\alpha/2;\,n_i-1}\,\frac{s_i}{\sqrt{n_i}}\)</div>
       <div class="formula">\(\displaystyle \eta^2 = \frac{SC_{\text{entre}}}{SC_{\text{total}}},\qquad \omega^2 = \frac{SC_{\text{entre}} - (k-1)\,CM_{\text{dentro}}}{SC_{\text{total}} + CM_{\text{dentro}}}\)</div>
       <p><strong>Levene (Brown-Forsythe):</strong> ANOVA de un factor sobre las desviaciones absolutas respecto de la mediana de cada grupo, </p>
@@ -588,7 +588,7 @@ function twoSampleT(x1, x2, alt, alpha) {
 }
 
 
-/* ---------- IC de la media y estadísticos de caja ---------- */
+/* ---------- IC del promedio y estadísticos de caja ---------- */
 /* Cuantil con interpolación lineal (igual que numpy.percentile por defecto) sobre datos ya ordenados */
 function quantileSorted(s, p) {
   const n = s.length;
@@ -596,7 +596,7 @@ function quantileSorted(s, p) {
   const h = (n - 1) * p, lo = Math.floor(h), hi = Math.ceil(h);
   return s[lo] + (h - lo) * (s[hi] - s[lo]);
 }
-/* IC t de Student de la media, con la desviación estándar del propio grupo */
+/* IC t de Student del promedio, con la desviación estándar del propio grupo */
 function meanCI(x, alpha) {
   const n = x.length;
   if (n < 2) return null;
@@ -723,7 +723,7 @@ function render(r) {
 
   let h = '';
   h += '<div class="card verdict"><div class="verdict-top"><div>' +
-    '<h2>' + (sig ? 'Hay diferencias significativas entre las medias' : 'No se detectaron diferencias significativas entre las medias') + '</h2>' +
+    '<h2>' + (sig ? 'Hay diferencias significativas entre los promedios' : 'No se detectaron diferencias significativas entre los promedios') + '</h2>' +
     '<p class="stat">F(' + an.dfb + ', ' + an.dfw + ') = ' + fmt(an.F, 3) + ' · ' + pEq(an.p) + ' · α = ' + aTxt + '</p></div>' +
     '<button type="button" id="copy">Copiar resultados</button></div>' +
     '<p class="stat"><span class="pill ' + (nsig ? 'sig' : 'ns') + '">Tukey: ' + nsig + ' de ' + r.pairs.length + ' comparaciones significativas</span></p>' +
@@ -744,16 +744,16 @@ function render(r) {
 
   /* descriptivos */
   h += '<div class="card"><h3>Descriptivos</h3><div class="tbl-wrap"><table><thead><tr>' +
-    '<th>Grupo</th><th>n</th><th>Media</th><th>DE</th><th>IC ' + conf + ' % de la media</th><th>Mín.</th><th>Máx.</th><th>Letra</th></tr></thead><tbody>' +
+    '<th>Grupo</th><th>n</th><th>Promedio</th><th>DE</th><th>IC ' + conf + ' % del promedio</th><th>Mín.</th><th>Máx.</th><th>Letra</th></tr></thead><tbody>' +
     r.groups.map(g => '<tr><td>' + esc(g.name) + '</td><td>' + g.n + '</td><td>' + fmt(g.mean, d) + '</td><td>' + (g.sd === null ? '—' : fmt(g.sd, d)) +
       '</td><td>' + (g.ci ? '[' + fmt(g.ci.lo, d) + '; ' + fmt(g.ci.hi, d) + ']' : '—') +
       '</td><td>' + fmt(g.min, d) + '</td><td>' + fmt(g.max, d) + '</td><td class="letter"><b>' + g.letters + '</b></td></tr>').join('') +
     '</tbody></table></div>' +
-    '<p class="note">Los grupos que comparten una letra no difieren significativamente según Tukey (α = ' + aTxt + '). La letra «a» es el grupo de mayor media.</p>' +
-    '<div class="chart" id="chart-strip" role="img" aria-label="Datos individuales, media e intervalo de confianza de cada grupo"></div>' +
-    '<div class="legend"><span><i style="background:var(--accent);opacity:.6"></i>Dato individual</span><span><i style="background:var(--ink);border-radius:2px;height:3px;width:14px;vertical-align:3px"></i>Media del grupo</span>' +
-    '<span><i style="background:var(--ci);border-radius:2px;height:12px;width:4px;vertical-align:-2px"></i>IC ' + conf + ' % de la media</span></div>' +
-    '<p class="note">La barra verde es el intervalo de confianza de la media de cada grupo (t de Student, con la desviación estándar del propio grupo). Un grupo con un solo dato no tiene intervalo.</p>' +
+    '<p class="note">Los grupos que comparten una letra no difieren significativamente según Tukey (α = ' + aTxt + '). La letra «a» es el grupo de mayor promedio.</p>' +
+    '<div class="chart" id="chart-strip" role="img" aria-label="Datos individuales, promedio e intervalo de confianza de cada grupo"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.6"></i>Dato individual</span><span><i style="background:var(--ink);border-radius:2px;height:3px;width:14px;vertical-align:3px"></i>Promedio del grupo</span>' +
+    '<span><i style="background:var(--ci);border-radius:2px;height:12px;width:4px;vertical-align:-2px"></i>IC ' + conf + ' % del promedio</span></div>' +
+    '<p class="note">La barra verde es el intervalo de confianza del promedio de cada grupo (t de Student, con la desviación estándar del propio grupo). Un grupo con un solo dato no tiene intervalo.</p>' +
     '</div>';
 
   /* cajas y bigotes */
@@ -761,7 +761,7 @@ function render(r) {
     '<div class="chart" id="chart-box" role="img" aria-label="Diagrama de cajas y bigotes de cada grupo"></div>' +
     '<div class="legend"><span><i style="background:var(--accent);opacity:.3;border:1.5px solid var(--accent);border-radius:2px"></i>Caja: de Q1 a Q3</span>' +
     '<span><i style="background:var(--ink);border-radius:2px;height:3px;width:14px;vertical-align:3px"></i>Mediana</span>' +
-    '<span><i style="background:var(--surface);border:1.5px solid var(--ink);border-radius:2px;transform:rotate(45deg) scale(.8)"></i>Media</span>' +
+    '<span><i style="background:var(--surface);border:1.5px solid var(--ink);border-radius:2px;transform:rotate(45deg) scale(.8)"></i>Promedio</span>' +
     '<span><i style="background:transparent;border:1.5px solid var(--ink)"></i>Dato más allá de los bigotes</span></div>' +
     '<p class="note">La caja va del primer al tercer cuartil (Q1–Q3) y la línea interior es la mediana. Los bigotes llegan al dato más lejano que esté a no más de 1,5 veces el rango intercuartílico (RIC) de la caja. Los cuartiles se calculan por interpolación lineal.</p>' +
     '</div>';
@@ -774,7 +774,7 @@ function render(r) {
     '</tbody></table></div>' +
     '<p class="note">Valor crítico q(' + r.k + ', ' + an.dfw + ') = ' + fmt(r.qcrit, 3) + ' para α = ' + aTxt + '. ' +
     (r.balanced ? 'Los grupos tienen igual tamaño.' : 'Los grupos tienen tamaños distintos, así que se aplica la variante de Tukey-Kramer.') + '</p>' +
-    '<div class="chart" id="chart-forest" role="img" aria-label="Intervalos de confianza de Tukey para cada diferencia de medias"></div>' +
+    '<div class="chart" id="chart-forest" role="img" aria-label="Intervalos de confianza de Tukey para cada diferencia de promedios"></div>' +
     '<div class="legend"><span><i style="background:var(--sig)"></i>Significativa: el intervalo no incluye el 0</span><span><i style="background:var(--muted)"></i>No significativa</span></div>' +
     '</div>';
 
@@ -823,10 +823,10 @@ function drawStrip(el, r) {
       s += '<circle class="pt" cx="' + (cx + jx).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="4"><title>' + esc(g.name) + ': ' + fmt(v, 3) + '</title></circle>';
     });
     const hw = Math.min(band * 0.32, 34);
-    s += '<line class="mean" x1="' + (cx - hw) + '" x2="' + (cx + hw) + '" y1="' + y(g.mean) + '" y2="' + y(g.mean) + '"><title>Media de ' + esc(g.name) + ': ' + fmt(g.mean, 3) + '</title></line>';
+    s += '<line class="mean" x1="' + (cx - hw) + '" x2="' + (cx + hw) + '" y1="' + y(g.mean) + '" y2="' + y(g.mean) + '"><title>Promedio de ' + esc(g.name) + ': ' + fmt(g.mean, 3) + '</title></line>';
     if (g.ci) {
       const xc = cx + Math.min(hw + 12, band * 0.45);
-      s += '<g><title>IC ' + conf + ' % de la media de ' + esc(g.name) + ': [' + fmt(g.ci.lo, dd + 1) + '; ' + fmt(g.ci.hi, dd + 1) + ']</title>' +
+      s += '<g><title>IC ' + conf + ' % del promedio de ' + esc(g.name) + ': [' + fmt(g.ci.lo, dd + 1) + '; ' + fmt(g.ci.hi, dd + 1) + ']</title>' +
         '<line class="cibar" x1="' + xc + '" x2="' + xc + '" y1="' + y(g.ci.hi) + '" y2="' + y(g.ci.lo) + '"/>' +
         '<line class="cicap" x1="' + (xc - 5) + '" x2="' + (xc + 5) + '" y1="' + y(g.ci.hi) + '" y2="' + y(g.ci.hi) + '"/>' +
         '<line class="cicap" x1="' + (xc - 5) + '" x2="' + (xc + 5) + '" y1="' + y(g.ci.lo) + '" y2="' + y(g.ci.lo) + '"/></g>';
@@ -855,7 +855,7 @@ function drawBox(el, r) {
   r.groups.forEach((g, gi) => {
     const b = g.box, cx = m.l + band * (gi + 0.5), x0 = cx - bw / 2, x1 = cx + bw / 2;
     s += '<g><title>' + esc(g.name) + ' (n = ' + b.n + '): mediana ' + fmt(b.med, dd) + ', Q1 ' + fmt(b.q1, dd) + ', Q3 ' + fmt(b.q3, dd) +
-      ', bigotes ' + fmt(b.wlo, dd) + ' a ' + fmt(b.whi, dd) + ', media ' + fmt(g.mean, dd) + (b.out.length ? ', fuera de los bigotes: ' + b.out.map(v => fmt(v, dd)).join('; ') : '') + '</title>' +
+      ', bigotes ' + fmt(b.wlo, dd) + ' a ' + fmt(b.whi, dd) + ', promedio ' + fmt(g.mean, dd) + (b.out.length ? ', fuera de los bigotes: ' + b.out.map(v => fmt(v, dd)).join('; ') : '') + '</title>' +
       '<line class="whisk" x1="' + cx + '" x2="' + cx + '" y1="' + y(b.whi) + '" y2="' + y(b.q3) + '"/>' +
       '<line class="whisk" x1="' + cx + '" x2="' + cx + '" y1="' + y(b.q1) + '" y2="' + y(b.wlo) + '"/>' +
       '<line class="whisk" x1="' + (cx - cap) + '" x2="' + (cx + cap) + '" y1="' + y(b.whi) + '" y2="' + y(b.whi) + '"/>' +

@@ -231,7 +231,7 @@ html.proyector svg text { font-weight: 500; }
     <div class="field"><label for="g-out">Prueba de valores atípicos</label>
       <select id="g-out"><option value="grubbs" selected>Grubbs</option><option value="dixon">Dixon (Q)</option><option value="z">z-score</option></select></div>
     <div class="field"><label for="g-mode">Estadística a usar</label>
-      <select id="g-mode"><option value="auto" selected>Automática (según normalidad)</option><option value="param">Paramétrica (media y DE)</option><option value="robust">Robusta (mediana y 1,4826·MAD)</option></select></div>
+      <select id="g-mode"><option value="auto" selected>Automática (según normalidad)</option><option value="param">Paramétrica (promedio y DE)</option><option value="robust">Robusta (mediana y 1,4826·MAD)</option></select></div>
     <label class="chk"><input type="checkbox" id="g-thompson"><span>Corrección de Thompson para Horwitz (C &lt; 1,2·10⁻⁷ o C &gt; 0,138)</span></label>
   </section>
 
@@ -296,7 +296,7 @@ html.proyector svg text { font-weight: 500; }
         <div class="field"><label for="c2-rmax">Recuperación máxima (%)</label><input id="c2-rmax" inputmode="decimal" autocomplete="off"></div>
       </div>
       <div class="row"><button type="button" id="c2-load">Cargar ejemplo</button><button type="button" id="c2-clear">Limpiar</button></div>
-      <p class="hint">Las dos series deben estar en la misma unidad que el valor agregado. Se resta el centro del blanco (media o mediana) a cada réplica fortificada.</p>
+      <p class="hint">Las dos series deben estar en la misma unidad que el valor agregado. Se resta el centro del blanco (promedio o mediana) a cada réplica fortificada.</p>
     </section>
     <section class="stack" id="out2" aria-live="polite"></section>
   </main>
@@ -1168,7 +1168,7 @@ function drawStrip(el, id, r) {
     s += '<rect class="band" x="' + m.l + '" y="' + Y(lim.hi) + '" width="' + (W - m.l - m.r) + '" height="' + Math.max(0, Y(lim.lo) - Y(lim.hi)) + '"><title>' + lim.label + ': ' + sg(lim.lo, 5) + ' a ' + sg(lim.hi, 5) + '</title></rect>' +
       '<line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(lim.hi) + '" y2="' + Y(lim.hi) + '"/><line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(lim.lo) + '" y2="' + Y(lim.lo) + '"/>';
   }
-  if (Number.isFinite(r.center)) s += '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(r.center) + '" y2="' + Y(r.center) + '"><title>' + (r.mode === 'robust' ? 'Mediana ' : 'Media ') + sg(r.center, 5) + '</title></line>';
+  if (Number.isFinite(r.center)) s += '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(r.center) + '" y2="' + Y(r.center) + '"><title>' + (r.mode === 'robust' ? 'Mediana ' : 'Promedio ') + sg(r.center, 5) + '</title></line>';
   const every = Math.max(1, Math.ceil(n0 / Math.max(4, Math.floor((W - m.l - m.r) / 34))));
   for (let i = 0; i < n0; i++) {
     const rem = removed.has(i), fl = flagged.has(i), cls = rem ? 'ptx' : fl ? 'ptout' : 'pt';
@@ -1259,7 +1259,7 @@ function drawRecovery(el, o) {
     '<line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.rmax) + '" y2="' + Y(o.rmax) + '"/><line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.rmin) + '" y2="' + Y(o.rmin) + '"/>' +
     '<line class="zero" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(100) + '" y2="' + Y(100) + '"/>' +
     '<text class="zt-ok" x="' + (W - m.r - 4) + '" y="' + (Y(o.rmax) + 13) + '" text-anchor="end">Rango aceptable</text>' +
-    '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.center) + '" y2="' + Y(o.center) + '"><title>' + (o.mode === 'robust' ? 'Mediana ' : 'Media ') + sg(o.center, 5) + ' %</title></line>';
+    '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.center) + '" y2="' + Y(o.center) + '"><title>' + (o.mode === 'robust' ? 'Mediana ' : 'Promedio ') + sg(o.center, 5) + ' %</title></line>';
   const every = Math.max(1, Math.ceil(n / Math.max(4, Math.floor((W - m.l - m.r) / 34))));
   o.rec.forEach((v, i) => {
     s += '<circle class="pt" cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="5"><title>Réplica ' + (i + 1) + ': ' + sg(v, 5) + ' %</title></circle>';
@@ -1399,7 +1399,7 @@ function screenBlock(id, title, raw, cfg, opts) {
   } else {
     h += '<p class="stat">W = ' + fmt(r.norm.W, 4) + ' · ' + pEq(r.norm.p) + ' · n = ' + r.n + '</p>' +
       '<p class="note" style="margin-top:4px">' + (r.normal
-        ? 'p ≥ α (' + fmt(A, 2) + '): no hay evidencia contra la normalidad. Es razonable usar media y desviación estándar.'
+        ? 'p ≥ α (' + fmt(A, 2) + '): no hay evidencia contra la normalidad. Es razonable usar promedio y desviación estándar.'
         : 'p < α (' + fmt(A, 2) + '): se rechaza la normalidad. Conviene usar mediana y 1,4826·MAD, y pruebas no paramétricas.') +
       (r.n < 8 ? ' Con menos de 8 datos la prueba tiene poco poder para detectar desvíos.' : '') + '</p>';
   }
@@ -1424,7 +1424,7 @@ function screenBlock(id, title, raw, cfg, opts) {
   /* resumen paramétrico / robusto */
   const sel = r.mode;
   h += '<div class="tbl-wrap"><table class="sumtbl"><thead><tr><th>Enfoque</th><th>n</th><th>Centro</th><th>Dispersión</th><th>RSD</th></tr></thead><tbody>' +
-    '<tr' + (sel === 'param' ? ' class="used"' : '') + '><td>Paramétrico' + (sel === 'param' ? ' ' + pill('sig', 'Aplicado') : '') + '</td><td>' + r.n + '</td><td>media = ' + sg(r.mean, 5) + '</td><td>DE = ' + sg(r.sd, 4) + '</td><td>' + (!opts.noRsd && r.mean ? fmt(r.sd / Math.abs(r.mean) * 100, 2) + ' %' : '—') + '</td></tr>' +
+    '<tr' + (sel === 'param' ? ' class="used"' : '') + '><td>Paramétrico' + (sel === 'param' ? ' ' + pill('sig', 'Aplicado') : '') + '</td><td>' + r.n + '</td><td>promedio = ' + sg(r.mean, 5) + '</td><td>DE = ' + sg(r.sd, 4) + '</td><td>' + (!opts.noRsd && r.mean ? fmt(r.sd / Math.abs(r.mean) * 100, 2) + ' %' : '—') + '</td></tr>' +
     '<tr' + (sel === 'robust' ? ' class="used"' : '') + '><td>Robusto' + (sel === 'robust' ? ' ' + pill('sig', 'Aplicado') : '') + '</td><td>' + r.n + '</td><td>mediana = ' + sg(r.median, 5) + '</td><td>1,4826·MAD = ' + sg(r.sRob, 4) + '</td><td>' + (!opts.noRsd && r.median ? fmt(r.sRob / Math.abs(r.median) * 100, 2) + ' %' : '—') + '</td></tr></tbody></table></div>' +
     '<p class="note">' + (cfg.mode === 'auto' ? 'Enfoque elegido automáticamente: ' + (r.mode === 'robust' ? 'robusto, porque se rechazó la normalidad.' : 'paramétrico' + (r.norm ? ', porque no se rechazó la normalidad.' : ' (no hay datos suficientes para evaluar la normalidad).')) : 'Enfoque fijado manualmente en los criterios generales.') +
     (r.madZero && sel === 'robust' ? ' Más de la mitad de los datos son iguales (MAD = 0); se usó la desviación estándar como dispersión.' : '') + '</p>';
@@ -1502,16 +1502,16 @@ function emptyCard(title, msg) { return '<div class="card empty"><h2>' + esc(tit
 function kv(rows) {
   return '<div class="tbl-wrap"><table class="kv"><tbody>' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + (r[2] || '') + '</td></tr>').join('') + '</tbody></table></div>';
 }
-function modeNames(mode) { return mode === 'robust' ? { c: 'Mediana', s: '1,4826·MAD' } : { c: 'Media', s: 'Desviación estándar' }; }
+function modeNames(mode) { return mode === 'robust' ? { c: 'Mediana', s: '1,4826·MAD' } : { c: 'Promedio', s: 'Desviación estándar' }; }
 function testRow(t, A, ref, unit) {
   if (!t) return '';
   if (t.kind === 't') {
     return kv([
-      ['Prueba', 't de Student (una muestra)', 'H₀: la media es igual a ' + ref],
+      ['Prueba', 't de Student (una muestra)', 'H₀: el promedio es igual a ' + ref],
       ['t calculado', fmt(t.t, 3), '\\(t = \\dfrac{\\bar{x} - \\text{ref}}{s/\\sqrt{n}}\\)'],
       ['t crítico (gl = ' + t.df + ')', fmt(t.tcrit, 3), 'bilateral, α = ' + fmt(A, 2)],
       ['p-valor', fmtP(t.p), t.p < A ? 'Diferencia estadísticamente significativa' : 'No se detecta diferencia significativa'],
-      ['IC de la media (' + fmt((1 - A) * 100, 0) + ' %)', sg(t.ci[0], 5) + ' a ' + sg(t.ci[1], 5), ref + (t.ci[0] <= parseFloat(String(ref).replace(',', '.')) && parseFloat(String(ref).replace(',', '.')) <= t.ci[1] ? ' está dentro del intervalo' : '')]
+      ['IC del promedio (' + fmt((1 - A) * 100, 0) + ' %)', sg(t.ci[0], 5) + ' a ' + sg(t.ci[1], 5), ref + (t.ci[0] <= parseFloat(String(ref).replace(',', '.')) && parseFloat(String(ref).replace(',', '.')) <= t.ci[1] ? ' está dentro del intervalo' : '')]
     ]);
   }
   return kv([
@@ -1579,8 +1579,8 @@ function run1(cfg) {
     '<p class="lbl">z-score de Horwitz</p><div class="chart" id="g-z" role="img" aria-label="Escala del z-score con la zona satisfactoria entre menos 2 y más 2"></div>' +
     '<p class="lbl">Índice de compatibilidad Ic</p><div class="chart" id="g-ic" role="img" aria-label="Escala del índice de compatibilidad con el límite en 1"></div></div>';
 
-  h += '<div class="card"><h3>Resultado frente al material certificado</h3><div class="chart" id="c1-rows" role="img" aria-label="Media del laboratorio e intervalo frente al valor certificado con su incertidumbre expandida"></div>' +
-    '<div class="legend"><span><i style="background:var(--accent);border-radius:50%"></i>Laboratorio (' + (c.mode === 'robust' ? 'mediana' : 'media e IC de la media') + ')</span><span><i style="background:var(--ok);border-radius:50%"></i>Certificado ± U</span></div></div>';
+  h += '<div class="card"><h3>Resultado frente al material certificado</h3><div class="chart" id="c1-rows" role="img" aria-label="Promedio del laboratorio e intervalo frente al valor certificado con su incertidumbre expandida"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);border-radius:50%"></i>Laboratorio (' + (c.mode === 'robust' ? 'mediana' : 'promedio e IC del promedio') + ')</span><span><i style="background:var(--ok);border-radius:50%"></i>Certificado ± U</span></div></div>';
 
   h += '<div class="card"><div class="row"><button type="button" data-copy="c1">Copiar resultados</button></div>' +
     '<details><summary>Fórmulas del Caso 1</summary><div class="prose"><div class="formula">\\(\\displaystyle t = \\frac{\\bar{x} - x_{\\mathrm{ref}}}{s/\\sqrt{n}}\\)</div><div class="formula">\\(\\displaystyle \\chi^2 = \\frac{(n-1)\\,s^2}{u_{\\mathrm{ref}}^2},\\qquad u_{\\mathrm{ref}} = \\frac{U}{k}\\)</div><div class="formula">\\(\\displaystyle z = \\frac{\\bar{x} - x_{\\mathrm{ref}}}{\\sigma_H},\\qquad \\sigma_H = 0{,}02\\,C^{0{,}8495}\\)</div><div class="formula">\\(\\displaystyle I_c = \\frac{|\\bar{x} - x_{\\mathrm{ref}}|}{\\sqrt{s_{\\mathrm{lab}}^2 + u_{\\mathrm{ref}}^2}}\\)</div>' +
@@ -1686,7 +1686,7 @@ function run3(cfg) {
   const dc = c.mode === 'robust' ? c.dMedian : c.dMean, ds = c.mode === 'robust' ? c.dSRob : c.dSd;
   h += '<div class="card"><h3>Diferencias entre métodos</h3>' + kv([
     ['n de pares', String(c.n), r.n0 !== r.n ? (r.n0 - r.n) + ' par(es) excluido(s)' : 'Sin exclusiones'],
-    ['D ' + (c.mode === 'robust' ? '(mediana)' : '(media)'), (dc > 0 ? '+' : '') + sg(dc, 4), nm.s + ' = ' + sg(ds, 4)]
+    ['D ' + (c.mode === 'robust' ? '(mediana)' : '(promedio)'), (dc > 0 ? '+' : '') + sg(dc, 4), nm.s + ' = ' + sg(ds, 4)]
   ]) + '<p class="lbl">Prueba de D frente a 0</p>' + testRow(c.test, A, '0', '') +
     '<p class="note">' + (c.test.kind === 't' ? 'Equivale a una t pareada: se aplica una t de una muestra a las diferencias.' : 'La normalidad de D se rechaza: se usa Wilcoxon de rangos con signo (ceros descartados).') + '</p></div>';
   if (reg) {
@@ -1705,7 +1705,7 @@ function run3(cfg) {
   }
   h += '<div class="card"><h3>Método propuesto frente al estándar</h3><div class="chart" id="c3-sc" role="img" aria-label="Dispersión de Y contra X con la recta identidad y la recta de regresión"></div>' +
     '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Par</span><span><i style="background:var(--muted);height:2px;vertical-align:3px"></i>Identidad (Y = X)</span><span><i style="background:var(--sig);height:2px;vertical-align:3px"></i>Regresión</span><span><i style="background:transparent;border:1.5px solid var(--muted);border-radius:50%"></i>Par excluido</span></div>' +
-    '<h3 style="margin-top:18px">Diferencia media y su intervalo</h3><div class="chart" id="c3-rows" role="img" aria-label="Diferencia entre métodos con intervalo de confianza frente a cero"></div></div>';
+    '<h3 style="margin-top:18px">Diferencia promedio y su intervalo</h3><div class="chart" id="c3-rows" role="img" aria-label="Diferencia entre métodos con intervalo de confianza frente a cero"></div></div>';
   h += '<div class="card"><div class="row"><button type="button" data-copy="c3">Copiar resultados</button></div><details><summary>Fórmulas del Caso 3</summary><div class="prose"><div class="formula">\\(\\displaystyle D = Y - X,\\qquad t = \\frac{\\bar{D}}{s_D/\\sqrt{n}}\\)</div><div class="formula">\\(\\displaystyle b = \\frac{S_{xy}}{S_{xx}},\\qquad a = \\bar{y} - b\\,\\bar{x},\\qquad IC = \\text{estimador} \\pm t_{n-2}\\cdot EE\\)</div><div class="formula">\\(\\displaystyle F = \\frac{s_Y^2}{s_X^2}\\)</div>' +
     '<p>Aprobado si se cumplen los cuatro criterios (D = 0, pendiente = 1, ordenada = 0, varianzas iguales); revisar si falla uno; no aprobado si fallan dos o más.</p></div></details></div>';
   out.innerHTML = h;
@@ -1713,7 +1713,7 @@ function run3(cfg) {
     const a = $('#c3-sc'), b = $('#c3-rows');
     const pts = X.map((x, i) => ({ x, y: Y[i], i, excl: !r.idx.includes(i) }));
     if (a) drawScatter(a, { pts, reg });
-    if (b) drawRows(b, { vline: { v: 0, label: 'D = 0' }, rows: [{ label: 'D = Y − X · ' + (c.mode === 'robust' ? 'mediana ' : 'media ') + sg(dc, 4), cls: 'lab', lo: c.test.kind === 't' ? c.test.ci[0] : NaN, hi: c.test.kind === 't' ? c.test.ci[1] : NaN, mid: dc, pts: r.x }] });
+    if (b) drawRows(b, { vline: { v: 0, label: 'D = 0' }, rows: [{ label: 'D = Y − X · ' + (c.mode === 'robust' ? 'mediana ' : 'promedio ') + sg(dc, 4), cls: 'lab', lo: c.test.kind === 't' ? c.test.ci[0] : NaN, hi: c.test.kind === 't' ? c.test.ci[1] : NaN, mid: dc, pts: r.x }] });
   });
   R.c3 = { c, r, cfg, A };
 }
@@ -1741,7 +1741,7 @@ function runSummary() {
     '<p class="stat">' + (it.t || 'Completá los datos de este caso.') + '</p><a href="#' + it.tab + '">Ver detalle →</a></div>').join('');
 }
 function criteriaHtml() {
-  return '<p><strong>Depuración.</strong> Se buscan atípicos con Grubbs (G contra el valor crítico de la t, bilateral), z-score (|z| contra el cuantil normal, con media y DE o con mediana y 1,4826·MAD) o Dixon (Q = r10, n de 3 a 30). El valor más extremo detectado se elimina de a uno y se reevalúa hasta que no queden atípicos. Si se excluye más del 10 % de los datos aparece una advertencia.</p>' +
+  return '<p><strong>Depuración.</strong> Se buscan atípicos con Grubbs (G contra el valor crítico de la t, bilateral), z-score (|z| contra el cuantil normal, con promedio y DE o con mediana y 1,4826·MAD) o Dixon (Q = r10, n de 3 a 30). El valor más extremo detectado se elimina de a uno y se reevalúa hasta que no queden atípicos. Si se excluye más del 10 % de los datos aparece una advertencia.</p>' +
     '<p><strong>Normalidad.</strong> Shapiro-Wilk con el α elegido: p ≥ α no rechaza la normalidad. En modo automático, un rechazo cambia al enfoque robusto: mediana y s_rob = 1,4826·MAD, con pruebas de Wilcoxon.</p>' +
     '<div class="formula">\\(\\displaystyle z = \\frac{\\bar{x} - x_{\\mathrm{ref}}}{\\sigma_H},\\quad \\sigma_H = 0{,}02\\,C^{0{,}8495},\\qquad |z| \\le 2 \\;\\text{satisfactorio}\\)</div><div class="formula">\\(\\displaystyle I_c = \\frac{|\\bar{x} - x_{\\mathrm{ref}}|}{\\sqrt{s^2 + u_{\\mathrm{ref}}^2}},\\qquad I_c < 1 \\;\\text{compatible}\\)</div><div class="formula">\\(\\displaystyle RSD_H = 2\\,C^{-0{,}1505},\\qquad HorRat = \\frac{RSD}{RSD_H}\\)</div>' +
     '<p>C es la concentración como fracción másica adimensional (1 mg/kg = 10⁻⁶; 1 % = 10⁻²). Los valores críticos de Dixon provienen de una simulación y pueden diferir ±0,005 de las tablas clásicas. Esta herramienta apoya la decisión técnica; no reemplaza el criterio del responsable de validación.</p>';
@@ -1761,7 +1761,7 @@ function copyBody(which) {
       'RSD = ' + fmt(c.rsd, 2) + ' % · RSD Horwitz = ' + fmt(c.rsdH, 2) + ' % · HorRat = ' + fmt(c.horrat, 2), (c.test.kind === 't' ? 't' : 'Wilcoxon') + ' vs 100 %: ' + pEq(c.test.p));
   } else if (which === 'c3' && R.c3) {
     const { c } = R.c3, rg = c.reg;
-    L.push('Caso 3 · Métodos pareados — ' + VERD[c.verdict][2], 'n = ' + c.n + ' pares', 'D (' + (c.mode === 'robust' ? 'mediana' : 'media') + ') = ' + sg(c.mode === 'robust' ? c.dMedian : c.dMean, 4) + ' · ' + (c.test.kind === 't' ? 't' : 'Wilcoxon') + ', ' + pEq(c.test.p),
+    L.push('Caso 3 · Métodos pareados — ' + VERD[c.verdict][2], 'n = ' + c.n + ' pares', 'D (' + (c.mode === 'robust' ? 'mediana' : 'promedio') + ') = ' + sg(c.mode === 'robust' ? c.dMedian : c.dMean, 4) + ' · ' + (c.test.kind === 't' ? 't' : 'Wilcoxon') + ', ' + pEq(c.test.p),
       rg ? 'Pendiente = ' + fmt(rg.slope, 4) + ' [' + fmt(rg.ciSlope[0], 4) + '; ' + fmt(rg.ciSlope[1], 4) + '] · Ordenada = ' + fmt(rg.intercept, 4) + ' [' + fmt(rg.ciInt[0], 4) + '; ' + fmt(rg.ciInt[1], 4) + ']' : '', c.f ? 'F = ' + fmt(c.f.F, 3) + ', ' + pEq(c.f.p) : '');
   }
   return L.filter(Boolean).join('\n');

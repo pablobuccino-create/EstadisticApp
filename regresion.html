@@ -1052,7 +1052,7 @@ function bandAt(f, xv, kind) {
   const q = f.s * f.tc * Math.sqrt((kind === 'pred' ? 1 : 0) + 1 / f.n + (xv - f.mx) * (xv - f.mx) / f.sxx);
   const yv = f.a + f.b * xv; return [yv - q, yv + q];
 }
-/* Interpolación inversa: x0 a partir de la media de m réplicas de y0 */
+/* Interpolación inversa: x0 a partir del promedio de m réplicas de y0 */
 function predictX(f, y0, m, alpha) {
   const x0 = (y0 - f.a) / f.b;
   const sx = f.s / Math.abs(f.b) * Math.sqrt(1 / m + 1 / f.n + (y0 - f.my) * (y0 - f.my) / (f.b * f.b * f.sxx));
@@ -1067,7 +1067,7 @@ function stdAdd(f, alpha) {
   const tc = qtUpper(alpha / 2, f.df);
   return { xe, se, tc, ci: [xe - tc * se, xe + tc * se] };
 }
-/* Regresión ponderada (Miller & Miller): w_i = s_i^-2 / (Σ s_i^-2 / n) sobre las medias de cada nivel */
+/* Regresión ponderada (Miller & Miller): w_i = s_i^-2 / (Σ s_i^-2 / n) sobre los promedios de cada nivel */
 function wlsFit(levels, alpha) {
   const n = levels.length;
   if (n < 3) return null;
@@ -1379,7 +1379,7 @@ function runCal() {
   if (Y0.vals.length >= 1) {
     const m = Y0.vals.length, y0 = meanOf(Y0.vals); pr = predictX(f, y0, m, A);
     const inRange = pr.x0 >= Math.min.apply(null, act.map(p => p.x)) && pr.x0 <= Math.max.apply(null, act.map(p => p.x));
-    h += kv([['ȳ₀ (m = ' + m + ')', sg(y0, 5), 'Media de las réplicas de la muestra problema'],
+    h += kv([['ȳ₀ (m = ' + m + ')', sg(y0, 5), 'Promedio de las réplicas de la muestra problema'],
       ['\\(x_0 = \\dfrac{\\bar{y}_0 - a}{b}\\)', sg(pr.x0, 5) + ' ' + esc(xn.replace(/^.*\(/, '').replace(/\)$/, '') === xn ? '' : xn.replace(/^.*\(/, '').replace(/\)$/, '')), inRange ? 'Dentro del rango de la calibración' : 'Fuera del rango calibrado: extrapolación, no confiable'],
       ['\\(s_{x_0}\\)', sg(pr.sx, 4), '\\(s_{x_0} = \\dfrac{s_{y/x}}{|b|}\\sqrt{\\dfrac{1}{m} + \\dfrac{1}{n} + \\dfrac{(\\bar{y}_0 - \\bar{y})^2}{b^2 \\sum (x_i - \\bar{x})^2}}\\)'],
       ['IC ' + pc + ' % de x₀', sg(pr.ci[0], 4) + ' a ' + sg(pr.ci[1], 4), '\\(x_0 \\pm t_{' + f.df + '}\\,s_{x_0}\\), con t = ' + fmt(pr.tc, 3)]]);
@@ -1463,8 +1463,8 @@ function runW() {
   h += '<div class="card"><h3>Niveles y pesos</h3><div class="tbl-wrap"><table><thead><tr><th>x</th><th>Réplicas</th><th>ȳ</th><th>s</th><th>Peso wᵢ</th></tr></thead><tbody>' +
     levels.map((l, i) => '<tr><td>' + sg(l.x, 5) + '</td><td>' + l.n + '</td><td>' + sg(l.y, 5) + '</td><td>' + sg(l.s, 4) + '</td><td>' + fmt(w.w[i], 3) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<p class="note">\\(\\displaystyle w_i = \\dfrac{s_i^{-2}}{\\sum s_i^{-2}/n}\\): los pesos suman n y los niveles con réplicas más precisas pesan más. Prueba de homogeneidad: ' + '\\(F = \\dfrac{s^2_{\\max}}{s^2_{\\min}}\\)' + ' = ' + fmt(Fh, 2) + ' con ' + (smax.n - 1) + ' y ' + (smin.n - 1) + ' gl, ' + pEq(pFh) + '.</p></div>';
-  h += '<div class="card"><h3>Ajuste: ponderado frente a ordinario</h3><div class="chart" id="w-fit" role="img" aria-label="Medias por nivel con barras de desviación y las rectas ponderada y ordinaria"></div>' +
-    '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Media del nivel ± s</span><span><span class="sw" style="border-color:var(--sig);border-top-style:dashed"></span>Ponderada (WLS)</span><span><span class="sw" style="border-color:var(--accent)"></span>Ordinaria (MCO)</span></div></div>';
+  h += '<div class="card"><h3>Ajuste: ponderado frente a ordinario</h3><div class="chart" id="w-fit" role="img" aria-label="Promedios por nivel con barras de desviación y las rectas ponderada y ordinaria"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Promedio del nivel ± s</span><span><span class="sw" style="border-color:var(--sig);border-top-style:dashed"></span>Ponderada (WLS)</span><span><span class="sw" style="border-color:var(--accent)"></span>Ordinaria (MCO)</span></div></div>';
   h += '<div class="card"><h3>Coeficientes</h3><div class="tbl-wrap"><table><thead><tr><th>Método</th><th>a</th><th>EE(a)</th><th>b</th><th>EE(b)</th><th>s_y/x</th><th>IC de b (' + pc + ' %)</th></tr></thead><tbody>' +
     '<tr class="used"><td>Ponderada</td><td>' + sg(w.a, 5) + '</td><td>' + sg(w.sa, 4) + '</td><td>' + sg(w.b, 5) + '</td><td>' + sg(w.sb, 4) + '</td><td>' + sg(w.s, 4) + '</td><td>' + sg(w.ciB[0], 4) + ' a ' + sg(w.ciB[1], 4) + '</td></tr>' +
     '<tr><td>Ordinaria</td><td>' + sg(ols.a, 5) + '</td><td>' + sg(ols.sa, 4) + '</td><td>' + sg(ols.b, 5) + '</td><td>' + sg(ols.sb, 4) + '</td><td>' + sg(ols.s, 4) + '</td><td>' + sg(ols.ciB[0], 4) + ' a ' + sg(ols.ciB[1], 4) + '</td></tr></tbody></table></div>' +
@@ -1480,7 +1480,7 @@ function runW() {
   DRAWS.w.push(() => {
     const a = $('#w-fit');
     if (a) drawFit(a, { pts: levels.map((l, i) => ({ x: l.x, y: l.y, i, err: l.s, tip: 'x = ' + sg(l.x, 5) + ': ȳ = ' + sg(l.y, 5) + ', s = ' + sg(l.s, 4) })),
-      lines: [{ a: ols.a, b: ols.b, cls: 'l-ols', label: 'Ordinaria' }, { a: w.a, b: w.b, cls: 'l-wls', label: 'Ponderada' }], xl: 'x', yl: 'y (media de réplicas)' });
+      lines: [{ a: ols.a, b: ols.b, cls: 'l-ols', label: 'Ordinaria' }, { a: w.a, b: w.b, cls: 'l-wls', label: 'Ponderada' }], xl: 'x', yl: 'y (promedio de réplicas)' });
   });
   R.w = { w, ols, pw, po, Fh, pFh, pc };
 }

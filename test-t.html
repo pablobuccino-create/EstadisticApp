@@ -219,7 +219,7 @@ html.proyector svg text { font-weight: 500; }
 <div class="wrap">
   <header>
     <h1>Test t de Student</h1>
-    <p class="sub">Compará una media con un valor de referencia o compará dos medias. El p-valor se muestra sobre la distribución t y se interpreta en lenguaje llano.</p>
+    <p class="sub">Compará un promedio con un valor de referencia o compará dos promedios. El p-valor se muestra sobre la distribución t y se interpreta en lenguaje llano.</p>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Tipo de test">
@@ -247,9 +247,9 @@ html.proyector svg text { font-weight: 500; }
       <div class="field">
         <label for="v1-alt">Hipótesis alternativa</label>
         <select id="v1-alt">
-          <option value="two">La media es distinta de μ₀ (bilateral)</option>
-          <option value="greater">La media es mayor que μ₀</option>
-          <option value="less">La media es menor que μ₀</option>
+          <option value="two">El promedio es distinto de μ₀ (bilateral)</option>
+          <option value="greater">El promedio es mayor que μ₀</option>
+          <option value="less">El promedio es menor que μ₀</option>
         </select>
       </div>
       <div class="field">
@@ -279,9 +279,9 @@ html.proyector svg text { font-weight: 500; }
       <div class="field">
         <label for="v2-alt">Hipótesis alternativa</label>
         <select id="v2-alt">
-          <option value="two">Las medias son distintas (bilateral)</option>
-          <option value="greater">La media del grupo 1 es mayor</option>
-          <option value="less">La media del grupo 1 es menor</option>
+          <option value="two">Los promedios son distintos (bilateral)</option>
+          <option value="greater">El promedio del grupo 1 es mayor</option>
+          <option value="less">El promedio del grupo 1 es menor</option>
         </select>
       </div>
       <div class="field">
@@ -296,7 +296,7 @@ html.proyector svg text { font-weight: 500; }
   </main>
   <details class="card fcard" style="margin-top:20px"><summary>Fórmulas utilizadas</summary>
     <div class="prose">
-      <p><strong>Una muestra:</strong> contraste de la media frente a μ<sub>0</sub> y su intervalo de confianza.</p>
+      <p><strong>Una muestra:</strong> contraste del promedio frente a μ<sub>0</sub> y su intervalo de confianza.</p>
       <div class="formula">\(\displaystyle t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}},\qquad gl = n-1,\qquad \bar{x} \pm t_{\alpha/2;\,gl}\,\frac{s}{\sqrt{n}}\)</div>
       <p><strong>Dos muestras, varianzas homogéneas (Student):</strong></p>
       <div class="formula">\(\displaystyle s_p^2 = \frac{(n_1-1)\,s_1^2 + (n_2-1)\,s_2^2}{n_1+n_2-2},\qquad t = \frac{\bar{x}_1 - \bar{x}_2}{s_p\sqrt{\dfrac{1}{n_1}+\dfrac{1}{n_2}}},\qquad gl = n_1+n_2-2\)</div>
@@ -871,7 +871,7 @@ function tdistBlock(id) {
     '<span><i style="background:var(--accent);height:3px;vertical-align:3px"></i>t observado</span></div>';
 }
 
-/* Datos individuales y media por grupo, con línea de referencia opcional */
+/* Datos individuales y promedio por grupo, con línea de referencia opcional */
 function drawPoints(el, groups, ref) {
   const W = Math.max(280, el.clientWidth), H = 280, m = { l: 48, r: 14, t: 18, b: 40 };
   let mn = Infinity, mx = -Infinity;
@@ -896,7 +896,7 @@ function drawPoints(el, groups, ref) {
       s += '<circle class="' + (isOut ? 'ptout' : 'pt') + '" cx="' + (cx + jx).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (isOut ? 5 : 4) + '"><title>' + esc(g.name) + ': ' + fmt(v, 3) + (isOut ? ' (atípico según Grubbs)' : '') + '</title></circle>';
     });
     const hw = Math.min(band * 0.32, 44);
-    s += '<line class="mean" x1="' + (cx - hw) + '" x2="' + (cx + hw) + '" y1="' + y(g.mean) + '" y2="' + y(g.mean) + '"><title>Media de ' + esc(g.name) + ': ' + fmt(g.mean, 3) + '</title></line>' +
+    s += '<line class="mean" x1="' + (cx - hw) + '" x2="' + (cx + hw) + '" y1="' + y(g.mean) + '" y2="' + y(g.mean) + '"><title>Promedio de ' + esc(g.name) + ': ' + fmt(g.mean, 3) + '</title></line>' +
       '<text x="' + cx + '" y="' + (H - 16) + '" text-anchor="middle"><title>' + esc(g.name) + '</title>' + esc(trunc(g.name, maxChars)) + '</text>';
   });
   if (ref) {
@@ -908,7 +908,7 @@ function drawPoints(el, groups, ref) {
 function pointsLegend(hasRef, hasOut) {
   return '<div class="legend"><span><i style="background:var(--accent);opacity:.6;border-radius:50%"></i>Dato individual</span>' +
     (hasOut ? '<span><i style="background:var(--sig);border-radius:50%"></i>Atípico (Grubbs)</span>' : '') +
-    '<span><i style="background:var(--ink);height:3px;width:16px;vertical-align:3px"></i>Media</span>' +
+    '<span><i style="background:var(--ink);height:3px;width:16px;vertical-align:3px"></i>Promedio</span>' +
     (hasRef ? '<span><i style="background:var(--accent);height:3px;width:16px;vertical-align:3px"></i>Valor de referencia μ₀</span>' : '') + '</div>';
 }
 
@@ -1060,11 +1060,11 @@ function renderOne(r) {
   const out = $('#out1'), d = decimalsFor(r.sd), A = r.alpha, scr = r.scr;
   const rej = r.p < A, mu = fmt(r.mu0, Math.max(d, 0)), name = esc(r.name);
   const verdictText = {
-    two: rej ? 'La media difiere significativamente de ' + mu : 'No hay evidencia de que la media difiera de ' + mu,
-    greater: rej ? 'La media es significativamente mayor que ' + mu : 'No hay evidencia de que la media sea mayor que ' + mu,
-    less: rej ? 'La media es significativamente menor que ' + mu : 'No hay evidencia de que la media sea menor que ' + mu
+    two: rej ? 'El promedio difiere significativamente de ' + mu : 'No hay evidencia de que el promedio difiera de ' + mu,
+    greater: rej ? 'El promedio es significativamente mayor que ' + mu : 'No hay evidencia de que el promedio sea mayor que ' + mu,
+    less: rej ? 'El promedio es significativamente menor que ' + mu : 'No hay evidencia de que el promedio sea menor que ' + mu
   }[r.alt];
-  const dirWord = { two: 'una diferencia tan grande o mayor (en cualquier dirección)', greater: 'una media muestral tan alta o más', less: 'una media muestral tan baja o menos' }[r.alt];
+  const dirWord = { two: 'una diferencia tan grande o mayor (en cualquier dirección)', greater: 'un promedio muestral tan alto o más', less: 'un promedio muestral tan bajo o menos' }[r.alt];
   const ciIn = r.ci[0] <= r.mu0 && r.mu0 <= r.ci[1];
   const items = [{ name, scr, ex: r.ex }];
   const dAll = decimalsFor(sdOf(r.all, meanOf(r.all)) || r.sd);
@@ -1075,18 +1075,18 @@ function renderOne(r) {
     '<p class="stat">t(' + r.df + ') = ' + fmt(r.t, 3) + ' · ' + pEq(r.p) + ' · α = ' + fmt(A, 2) + '</p></div>' +
     '<button type="button" id="copy1">Copiar resultados</button></div>' +
     '<div class="prose">' + screenWarnings(items, A, dAll) +
-    '<p>La media de la muestra es <b>' + fmt(r.mean, d) + '</b> (n = ' + r.n + '). Si la media poblacional de ' + name + ' realmente fuera ' + mu + ', la probabilidad de obtener ' + dirWord + ' solo por azar sería <b>' + pWords(r.p) + '</b>. ' + decisionLine(r.p, A) + '</p>' +
+    '<p>El promedio de la muestra es <b>' + fmt(r.mean, d) + '</b> (n = ' + r.n + '). Si el promedio poblacional de ' + name + ' realmente fuera ' + mu + ', la probabilidad de obtener ' + dirWord + ' solo por azar sería <b>' + pWords(r.p) + '</b>. ' + decisionLine(r.p, A) + '</p>' +
     (rej ? '' : '<p>' + NO_PROOF + '</p>') +
-    '<p>Con ' + confPct(A) + ' % de confianza, la media poblacional está entre ' + fmt(r.ci[0], d) + ' y ' + fmt(r.ci[1], d) + (r.alt === 'two' ? (ciIn ? ', un rango que incluye ' + mu + '.' : ', un rango que no incluye ' + mu + '.') : '.') + ' El tamaño del efecto es ' + effectWord(r.d) + ' (d de Cohen = ' + fmt(r.d, 2) + ').</p>' +
+    '<p>Con ' + confPct(A) + ' % de confianza, el promedio poblacional está entre ' + fmt(r.ci[0], d) + ' y ' + fmt(r.ci[1], d) + (r.alt === 'two' ? (ciIn ? ', un rango que incluye ' + mu + '.' : ', un rango que no incluye ' + mu + '.') : '.') + ' El tamaño del efecto es ' + effectWord(r.d) + ' (d de Cohen = ' + fmt(r.d, 2) + ').</p>' +
     '</div></div>';
 
   h += '<div class="card"><h3>Paso 2: test t para una muestra</h3>' +
     '<p class="hyp"><span>' + '\\(H_0:\\ \\mu = \\)' + mu + '</span><span>' + '\\(H_1:\\ \\mu\\)' + ' ' + ALT_SYM[r.alt] + ' ' + mu + '</span></p>' +
-    '<p class="note" style="margin-top:4px">μ es la media poblacional de ' + name + '.</p>' +
-    '<div class="tbl-wrap"><table><thead><tr><th>n</th><th>Media</th><th>DE</th><th>EE</th><th>t</th><th>gl</th><th>p</th><th>IC ' + confPct(A) + ' %</th></tr></thead><tbody><tr>' +
+    '<p class="note" style="margin-top:4px">μ es el promedio poblacional de ' + name + '.</p>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>n</th><th>Promedio</th><th>DE</th><th>EE</th><th>t</th><th>gl</th><th>p</th><th>IC ' + confPct(A) + ' %</th></tr></thead><tbody><tr>' +
     '<td>' + r.n + '</td><td>' + fmt(r.mean, d) + '</td><td>' + fmt(r.sd, d) + '</td><td>' + fmt(r.se, d + 1) + '</td><td>' + fmt(r.t, 3) + '</td><td>' + r.df + '</td><td>' + fmtP(r.p) + '</td>' +
     '<td>[' + fmt(r.ci[0], d) + '; ' + fmt(r.ci[1], d) + ']</td></tr></tbody></table></div>' +
-    '<p class="note">El intervalo de confianza es bilateral para la media poblacional, también en las pruebas unilaterales. EE: error estándar de la media.</p></div>';
+    '<p class="note">El intervalo de confianza es bilateral para el promedio poblacional, también en las pruebas unilaterales. EE: error estándar del promedio.</p></div>';
 
   h += '<div class="card"><h3>El p-valor en la distribución t</h3>' + tdistBlock('c1-t') +
     '<p class="note">' + (r.p < A
@@ -1094,7 +1094,7 @@ function renderOne(r) {
       : 'El estadístico observado no llega a la región de rechazo: el área naranja (p) es mayor que el área gris (α).') +
     (r.p < 0.01 ? ' Con un p tan chico, el área naranja es casi invisible.' : '') + '</p></div>';
 
-  h += '<div class="card"><h3>Datos de la muestra</h3><div class="chart" id="c1-p" role="img" aria-label="Datos individuales, media y valor de referencia"></div>' + pointsLegend(true, scr.gi.outliers.length > 0) + '</div>';
+  h += '<div class="card"><h3>Datos de la muestra</h3><div class="chart" id="c1-p" role="img" aria-label="Datos individuales, promedio y valor de referencia"></div>' + pointsLegend(true, scr.gi.outliers.length > 0) + '</div>';
   out.innerHTML = h;
   $('#copy1').addEventListener('click', e => copyText(textOne(r, dAll), e.target));
   draw1();
@@ -1143,9 +1143,9 @@ function renderTwo(r) {
   const used = r[r.chosen], useName = r.chosen === 'student' ? 't de Student (varianzas combinadas)' : 't de Welch (varianzas distintas)';
   const rej = used.p < A, a = esc(r.n1name), b = esc(r.n2name);
   const verdictText = {
-    two: rej ? 'Las medias de ' + a + ' y ' + b + ' difieren significativamente' : 'No hay evidencia de que las medias de ' + a + ' y ' + b + ' difieran',
-    greater: rej ? 'La media de ' + a + ' es significativamente mayor que la de ' + b : 'No hay evidencia de que la media de ' + a + ' sea mayor que la de ' + b,
-    less: rej ? 'La media de ' + a + ' es significativamente menor que la de ' + b : 'No hay evidencia de que la media de ' + a + ' sea menor que la de ' + b
+    two: rej ? 'Los promedios de ' + a + ' y ' + b + ' difieren significativamente' : 'No hay evidencia de que los promedios de ' + a + ' y ' + b + ' difieran',
+    greater: rej ? 'El promedio de ' + a + ' es significativamente mayor que el de ' + b : 'No hay evidencia de que el promedio de ' + a + ' sea mayor que el de ' + b,
+    less: rej ? 'El promedio de ' + a + ' es significativamente menor que el de ' + b : 'No hay evidencia de que el promedio de ' + a + ' sea menor que el de ' + b
   }[r.alt];
   const dirWord = { two: 'una diferencia tan grande o mayor (en cualquier dirección)', greater: 'una diferencia a favor de ' + a + ' tan grande o mayor', less: 'una diferencia a favor de ' + b + ' tan grande o mayor' }[r.alt];
   const lev = r.lev;
@@ -1167,9 +1167,9 @@ function renderTwo(r) {
     '<button type="button" id="copy2">Copiar resultados</button></div>' +
     '<p class="stat"><span class="pill info">Test aplicado: ' + useName + '</span></p>' +
     '<div class="prose">' + screenWarnings(items, A, dAll) + '<p>' + varLine + '</p>' +
-    '<p>La media de ' + a + ' (' + fmt(r.m1, d) + ') es ' + fmt(Math.abs(used.diff), d) + ' unidades ' + sign + ' que la de ' + b + ' (' + fmt(r.m2, d) + '). Si las medias poblacionales fueran iguales, la probabilidad de obtener ' + dirWord + ' solo por azar sería <b>' + pWords(used.p) + '</b>. ' + decisionLine(used.p, A) + '</p>' +
+    '<p>El promedio de ' + a + ' (' + fmt(r.m1, d) + ') es ' + fmt(Math.abs(used.diff), d) + ' unidades ' + sign + ' que el de ' + b + ' (' + fmt(r.m2, d) + '). Si los promedios poblacionales fueran iguales, la probabilidad de obtener ' + dirWord + ' solo por azar sería <b>' + pWords(used.p) + '</b>. ' + decisionLine(used.p, A) + '</p>' +
     (rej ? '' : '<p>' + NO_PROOF + '</p>') +
-    '<p>Con ' + confPct(A) + ' % de confianza, la diferencia de medias (' + a + ' − ' + b + ') está entre ' + fmt(used.ci[0], d) + ' y ' + fmt(used.ci[1], d) + '. El tamaño del efecto es ' + effectWord(r.d) + ' (d de Cohen = ' + fmt(r.d, 2) + ').</p></div></div>';
+    '<p>Con ' + confPct(A) + ' % de confianza, la diferencia de promedios (' + a + ' − ' + b + ') está entre ' + fmt(used.ci[0], d) + ' y ' + fmt(used.ci[1], d) + '. El tamaño del efecto es ' + effectWord(r.d) + ' (d de Cohen = ' + fmt(r.d, 2) + ').</p></div></div>';
 
   h += '<div class="card"><div class="step"><h3>Paso 2: ¿las varianzas son homogéneas?</h3><span class="pill ' + (r.homogeneous ? 'ns' : 'sig') + '">' + (r.homogeneous ? 'Homogéneas' : lev ? 'Distintas' : 'No evaluable') + '</span></div>' +
     '<p class="hyp"><span>\\(H_0:\\ \\sigma_1^2 = \\sigma_2^2\\)</span><span>\\(H_1:\\ \\sigma_1^2 \\neq \\sigma_2^2\\)</span></p>' +
@@ -1183,10 +1183,10 @@ function renderTwo(r) {
     const u = r[key];
     return '<tr' + (r.chosen === key ? ' class="used"' : '') + '><td>' + name + (r.chosen === key ? ' <span class="pill sig">Aplicado</span>' : '') + '</td><td>' + fmt(u.diff, d) + '</td><td>' + fmt(u.se, d + 1) + '</td><td>' + fmt(u.t, 3) + '</td><td>' + fmt(u.df, Number.isInteger(u.df) ? 0 : 2) + '</td><td>' + fmtP(u.p) + '</td><td>[' + fmt(u.ci[0], d) + '; ' + fmt(u.ci[1], d) + ']</td></tr>';
   };
-  h += '<div class="card"><h3>Paso 3: test t para comparar las medias</h3>' +
+  h += '<div class="card"><h3>Paso 3: test t para comparar los promedios</h3>' +
     '<p class="hyp"><span>\\(H_0:\\ \\mu_1 = \\mu_2\\)</span><span>' + '\\(H_1:\\ \\mu_1\\)' + ' ' + ALT_SYM[r.alt] + ' ' + '\\(\\mu_2\\)' + '</span></p>' +
-    '<p class="note" style="margin-top:4px">μ₁ es la media poblacional de ' + a + ' y μ₂ la de ' + b + '.</p>' +
-    '<div class="tbl-wrap"><table><thead><tr><th>Test</th><th>Dif. de medias</th><th>EE</th><th>t</th><th>gl</th><th>p</th><th>IC ' + confPct(A) + ' %</th></tr></thead><tbody>' +
+    '<p class="note" style="margin-top:4px">μ₁ es el promedio poblacional de ' + a + ' y μ₂ el de ' + b + '.</p>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Test</th><th>Dif. de promedios</th><th>EE</th><th>t</th><th>gl</th><th>p</th><th>IC ' + confPct(A) + ' %</th></tr></thead><tbody>' +
     row('student', 't de Student') + row('welch', 't de Welch') + '</tbody></table></div>' +
     '<p class="note">Se muestran ambos tests para comparar; solo el marcado «Aplicado» es el que corresponde según el paso 2. El intervalo es bilateral para μ₁ − μ₂, también en pruebas unilaterales.</p></div>';
 
@@ -1197,10 +1197,10 @@ function renderTwo(r) {
     (used.p < 0.01 ? ' Con un p tan chico, el área naranja es casi invisible.' : '') + '</p></div>';
 
   h += '<div class="card"><h3>Datos por grupo</h3>' +
-    '<div class="tbl-wrap"><table><thead><tr><th>Grupo</th><th>n</th><th>Media</th><th>DE</th><th>EE</th></tr></thead><tbody>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Grupo</th><th>n</th><th>Promedio</th><th>DE</th><th>EE</th></tr></thead><tbody>' +
     '<tr><td>' + a + '</td><td>' + r.n1 + '</td><td>' + fmt(r.m1, d) + '</td><td>' + fmt(r.s1, d) + '</td><td>' + fmt(r.se1, d + 1) + '</td></tr>' +
     '<tr><td>' + b + '</td><td>' + r.n2 + '</td><td>' + fmt(r.m2, d) + '</td><td>' + fmt(r.s2, d) + '</td><td>' + fmt(r.se2, d + 1) + '</td></tr></tbody></table></div>' +
-    '<div class="chart" id="c2-p" role="img" aria-label="Datos individuales y media de cada grupo"></div>' + pointsLegend(false, r.scr1.gi.outliers.length + r.scr2.gi.outliers.length > 0) + '</div>';
+    '<div class="chart" id="c2-p" role="img" aria-label="Datos individuales y promedio de cada grupo"></div>' + pointsLegend(false, r.scr1.gi.outliers.length + r.scr2.gi.outliers.length > 0) + '</div>';
   out.innerHTML = h;
   $('#copy2').addEventListener('click', e => copyText(textTwo(r, dAll), e.target));
   draw2();
@@ -1223,7 +1223,7 @@ function textTwo(r, dAll) {
   L.push('Levene (Brown-Forsythe)\tF = ' + (r.lev ? fmt(r.lev.F, 3) + ', p = ' + fmtP(r.lev.p) : 'no disponible'));
   L.push('Razon de varianzas (F)\t' + (r.ftest ? 'F = ' + fmt(r.ftest.f, 3) + ', p = ' + fmtP(r.ftest.p) : 'no disponible'));
   L.push('Test aplicado\t' + (r.chosen === 'student' ? 't de Student' : 't de Welch'));
-  L.push('Test\tDif. medias\tEE\tt\tgl\tp\tIC inf.\tIC sup.');
+  L.push('Test\tDif. promedios\tEE\tt\tgl\tp\tIC inf.\tIC sup.');
   ['student', 'welch'].forEach(k => { const u = r[k]; L.push([k === 'student' ? 'Student' : 'Welch', fmt(u.diff, d), fmt(u.se, d + 1), fmt(u.t, 3), fmt(u.df, 2), fmtP(u.p), fmt(u.ci[0], d), fmt(u.ci[1], d)].join('\t')); });
   L.push('alfa = ' + fmt(r.alpha, 2) + ' -> ' + (r[r.chosen].p < r.alpha ? 'se rechaza H0' : 'no se rechaza H0'));
   return L.join('\n');

@@ -233,7 +233,7 @@ html.proyector svg text { font-weight: 500; }
   <header>
     <a class="back" href="index.html">← Todas las herramientas</a>
     <h1>Estadística descriptiva</h1>
-    <p class="sub">Primer paso antes de cualquier prueba: resumí una serie de datos con su media, dispersión e intervalos de confianza, buscá valores atípicos, verificá la normalidad y mirá la forma de los datos.</p>
+    <p class="sub">Primer paso antes de cualquier prueba: resumí una serie de datos con su promedio, dispersión e intervalos de confianza, buscá valores atípicos, verificá la normalidad y mirá la forma de los datos.</p>
   </header>
 
   <section class="card settings" aria-label="Criterios generales">
@@ -717,7 +717,7 @@ function screenData(x, alpha, excl) {
 }
 
 
-/* ---------- IC de la media y estadísticos de caja ---------- */
+/* ---------- IC del promedio y estadísticos de caja ---------- */
 /* Cuantil con interpolación lineal (igual que numpy.percentile por defecto) sobre datos ya ordenados */
 function quantileSorted(s, p) {
   const n = s.length;
@@ -725,7 +725,7 @@ function quantileSorted(s, p) {
   const h = (n - 1) * p, lo = Math.floor(h), hi = Math.ceil(h);
   return s[lo] + (h - lo) * (s[hi] - s[lo]);
 }
-/* IC t de Student de la media, con la desviación estándar del propio grupo */
+/* IC t de Student del promedio, con la desviación estándar del propio grupo */
 function meanCI(x, alpha) {
   const n = x.length;
   if (n < 2) return null;
@@ -1142,7 +1142,7 @@ function drawStrip(el, id, r) {
     s += '<rect class="band" x="' + m.l + '" y="' + Y(lim.hi) + '" width="' + (W - m.l - m.r) + '" height="' + Math.max(0, Y(lim.lo) - Y(lim.hi)) + '"><title>' + lim.label + ': ' + sg(lim.lo, 5) + ' a ' + sg(lim.hi, 5) + '</title></rect>' +
       '<line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(lim.hi) + '" y2="' + Y(lim.hi) + '"/><line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(lim.lo) + '" y2="' + Y(lim.lo) + '"/>';
   }
-  if (Number.isFinite(r.center)) s += '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(r.center) + '" y2="' + Y(r.center) + '"><title>' + (r.mode === 'robust' ? 'Mediana ' : 'Media ') + sg(r.center, 5) + '</title></line>';
+  if (Number.isFinite(r.center)) s += '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(r.center) + '" y2="' + Y(r.center) + '"><title>' + (r.mode === 'robust' ? 'Mediana ' : 'Promedio ') + sg(r.center, 5) + '</title></line>';
   const every = Math.max(1, Math.ceil(n0 / Math.max(4, Math.floor((W - m.l - m.r) / 34))));
   for (let i = 0; i < n0; i++) {
     const rem = removed.has(i), fl = flagged.has(i), cls = rem ? 'ptx' : fl ? 'ptout' : 'pt';
@@ -1233,7 +1233,7 @@ function drawRecovery(el, o) {
     '<line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.rmax) + '" y2="' + Y(o.rmax) + '"/><line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.rmin) + '" y2="' + Y(o.rmin) + '"/>' +
     '<line class="zero" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(100) + '" y2="' + Y(100) + '"/>' +
     '<text class="zt-ok" x="' + (W - m.r - 4) + '" y="' + (Y(o.rmax) + 13) + '" text-anchor="end">Rango aceptable</text>' +
-    '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.center) + '" y2="' + Y(o.center) + '"><title>' + (o.mode === 'robust' ? 'Mediana ' : 'Media ') + sg(o.center, 5) + ' %</title></line>';
+    '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.center) + '" y2="' + Y(o.center) + '"><title>' + (o.mode === 'robust' ? 'Mediana ' : 'Promedio ') + sg(o.center, 5) + ' %</title></line>';
   const every = Math.max(1, Math.ceil(n / Math.max(4, Math.floor((W - m.l - m.r) / 34))));
   o.rec.forEach((v, i) => {
     s += '<circle class="pt" cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="5"><title>Réplica ' + (i + 1) + ': ' + sg(v, 5) + ' %</title></circle>';
@@ -1373,7 +1373,7 @@ function screenBlock(id, title, raw, cfg, opts) {
   } else {
     h += '<p class="stat">W = ' + fmt(r.norm.W, 4) + ' · ' + pEq(r.norm.p) + ' · n = ' + r.n + '</p>' +
       '<p class="note" style="margin-top:4px">' + (r.normal
-        ? 'p ≥ α (' + fmt(A, 2) + '): no hay evidencia contra la normalidad. Es razonable usar media y desviación estándar.'
+        ? 'p ≥ α (' + fmt(A, 2) + '): no hay evidencia contra la normalidad. Es razonable usar promedio y desviación estándar.'
         : 'p < α (' + fmt(A, 2) + '): se rechaza la normalidad. Conviene usar mediana y 1,4826·MAD, y pruebas no paramétricas.') +
       (r.n < 8 ? ' Con menos de 8 datos la prueba tiene poco poder para detectar desvíos.' : '') + '</p>';
   }
@@ -1398,7 +1398,7 @@ function screenBlock(id, title, raw, cfg, opts) {
   /* resumen paramétrico / robusto */
   const sel = r.mode;
   h += '<div class="tbl-wrap"><table class="sumtbl"><thead><tr><th>Enfoque</th><th>n</th><th>Centro</th><th>Dispersión</th><th>RSD</th></tr></thead><tbody>' +
-    '<tr' + (sel === 'param' ? ' class="used"' : '') + '><td>Paramétrico' + (sel === 'param' ? ' ' + pill('sig', 'Aplicado') : '') + '</td><td>' + r.n + '</td><td>media = ' + sg(r.mean, 5) + '</td><td>DE = ' + sg(r.sd, 4) + '</td><td>' + (!opts.noRsd && r.mean ? fmt(r.sd / Math.abs(r.mean) * 100, 2) + ' %' : '—') + '</td></tr>' +
+    '<tr' + (sel === 'param' ? ' class="used"' : '') + '><td>Paramétrico' + (sel === 'param' ? ' ' + pill('sig', 'Aplicado') : '') + '</td><td>' + r.n + '</td><td>promedio = ' + sg(r.mean, 5) + '</td><td>DE = ' + sg(r.sd, 4) + '</td><td>' + (!opts.noRsd && r.mean ? fmt(r.sd / Math.abs(r.mean) * 100, 2) + ' %' : '—') + '</td></tr>' +
     '<tr' + (sel === 'robust' ? ' class="used"' : '') + '><td>Robusto' + (sel === 'robust' ? ' ' + pill('sig', 'Aplicado') : '') + '</td><td>' + r.n + '</td><td>mediana = ' + sg(r.median, 5) + '</td><td>1,4826·MAD = ' + sg(r.sRob, 4) + '</td><td>' + (!opts.noRsd && r.median ? fmt(r.sRob / Math.abs(r.median) * 100, 2) + ' %' : '—') + '</td></tr></tbody></table></div>' +
     '<p class="note">' + (cfg.mode === 'auto' ? 'Enfoque elegido automáticamente: ' + (r.mode === 'robust' ? 'robusto, porque se rechazó la normalidad.' : 'paramétrico' + (r.norm ? ', porque no se rechazó la normalidad.' : ' (no hay datos suficientes para evaluar la normalidad).')) : 'Enfoque fijado manualmente en los criterios generales.') +
     (r.madZero && sel === 'robust' ? ' Más de la mitad de los datos son iguales (MAD = 0); se usó la desviación estándar como dispersión.' : '') + '</p>';
@@ -1449,7 +1449,7 @@ const EX = [
   { n: 'Masa de comprimido (mg)', v: [50.1, 49.8, 50.4, 50.0, 49.7, 50.2, 50.3, 49.9, 50.1, 50.5, 49.6, 50.0, 50.2, 49.8, 50.1, 50.4, 49.9, 50.0, 50.3, 49.7, 50.2, 50.1, 49.8, 50.0] }
 ];
 
-/* Resultado informado: incertidumbre (EEM = s/√n) con 2 cifras significativas y la media con los mismos decimales */
+/* Resultado informado: incertidumbre (EEM = s/√n) con 2 cifras significativas y el promedio con los mismos decimales */
 function meanSE(mean, se) {
   if (!(se > 0) || !Number.isFinite(mean)) return null;
   const se2 = Number(se.toPrecision(2)), dec = 1 - Math.floor(Math.log10(se2));
@@ -1497,13 +1497,13 @@ function drawHist(el, o) {
     const a = lo + i * bw, b = a + bw;
     s += '<rect class="hbar" x="' + X(a) + '" y="' + Y(c) + '" width="' + Math.max(1, X(b) - X(a)) + '" height="' + Math.max(0, Y(0) - Y(c)) + '"><title>' + (i === k - 1 ? '[' : '[') + sg(a, 5) + '; ' + sg(b, 5) + (i === k - 1 ? ']' : ')') + ': ' + c + (c === 1 ? ' dato' : ' datos') + '</title></rect>';
   });
-  if (nc.length) s += '<polyline class="ncurve" fill="none" points="' + nc.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"><title>Curva normal con la media y la DE de los datos</title></polyline>';
-  s += '<line class="cline" x1="' + X(o.mean) + '" x2="' + X(o.mean) + '" y1="' + m.t + '" y2="' + Y(0) + '" stroke-dasharray="5 3"><title>Media ' + sg(o.mean, 5) + '</title></line>' +
+  if (nc.length) s += '<polyline class="ncurve" fill="none" points="' + nc.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"><title>Curva normal con el promedio y la DE de los datos</title></polyline>';
+  s += '<line class="cline" x1="' + X(o.mean) + '" x2="' + X(o.mean) + '" y1="' + m.t + '" y2="' + Y(0) + '" stroke-dasharray="5 3"><title>Promedio ' + sg(o.mean, 5) + '</title></line>' +
     '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" style="stroke:var(--muted)"/>' +
     '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(o.label) + ' · ' + k + ' clases</text><text transform="translate(12,' + ((m.t + H - m.b) / 2) + ') rotate(-90)" text-anchor="middle">Frecuencia</text></svg>';
   el.innerHTML = s;
 }
-/* Puntos (apilados para que no se tapen) con la media y los IC 95 % y 99 % */
+/* Puntos (apilados para que no se tapen) con el promedio y los IC 95 % y 99 % */
 function drawDotCI(el, o) {
   const W = Math.max(260, el.clientWidth), m = { l: 20, r: 20, t: 12, b: 36 }, nt = o.axis;
   const X = v => m.l + (W - m.l - m.r) * (v - nt.min) / (nt.max - nt.min);
@@ -1523,12 +1523,12 @@ function drawDotCI(el, o) {
   s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + base + '" y2="' + base + '" style="stroke:var(--muted)"/>';
   placed.forEach(p => { s += '<circle class="pt" cx="' + p.px.toFixed(1) + '" cy="' + (base - r - 2 - p.lvl * (2 * r + 2)).toFixed(1) + '" r="' + r + '"><title>' + sg(p.v, 5) + '</title></circle>'; });
   (o.excl || []).forEach(v => { s += '<circle class="ptx" cx="' + X(v).toFixed(1) + '" cy="' + (base - r - 2) + '" r="' + r + '"><title>' + sg(v, 5) + ' (excluido)</title></circle>'; });
-  s += '<text class="strong" x="' + m.l + '" y="' + (ciY - 22) + '">Media e intervalos de confianza</text>';
+  s += '<text class="strong" x="' + m.l + '" y="' + (ciY - 22) + '">Promedio e intervalos de confianza</text>';
   if (o.ci99) s += '<g><title>IC 99 %: ' + sg(o.ci99.lo, 5) + ' a ' + sg(o.ci99.hi, 5) + '</title><line class="ci99" x1="' + X(o.ci99.lo) + '" x2="' + X(o.ci99.hi) + '" y1="' + ciY + '" y2="' + ciY + '"/><line class="cicap" x1="' + X(o.ci99.lo) + '" x2="' + X(o.ci99.lo) + '" y1="' + (ciY - 8) + '" y2="' + (ciY + 8) + '"/><line class="cicap" x1="' + X(o.ci99.hi) + '" x2="' + X(o.ci99.hi) + '" y1="' + (ciY - 8) + '" y2="' + (ciY + 8) + '"/></g>';
   if (o.ci95) s += '<g><title>IC 95 %: ' + sg(o.ci95.lo, 5) + ' a ' + sg(o.ci95.hi, 5) + '</title><line class="ci95" x1="' + X(o.ci95.lo) + '" x2="' + X(o.ci95.hi) + '" y1="' + ciY + '" y2="' + ciY + '"/></g>';
   const mx = X(o.mean);
-  s += '<polygon class="diamond" points="' + mx + ',' + (ciY - 8) + ' ' + (mx + 8) + ',' + ciY + ' ' + mx + ',' + (ciY + 8) + ' ' + (mx - 8) + ',' + ciY + '"><title>Media ' + sg(o.mean, 5) + '</title></polygon>' +
-    '<text class="acc" x="' + mx + '" y="' + (ciY + 28) + '" text-anchor="middle">media = ' + sg(o.mean, 5) + '</text>' +
+  s += '<polygon class="diamond" points="' + mx + ',' + (ciY - 8) + ' ' + (mx + 8) + ',' + ciY + ' ' + mx + ',' + (ciY + 8) + ' ' + (mx - 8) + ',' + ciY + '"><title>Promedio ' + sg(o.mean, 5) + '</title></polygon>' +
+    '<text class="acc" x="' + mx + '" y="' + (ciY + 28) + '" text-anchor="middle">promedio = ' + sg(o.mean, 5) + '</text>' +
     '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(o.label) + '</text></svg>';
   el.innerHTML = s;
 }
@@ -1544,7 +1544,7 @@ function drawBox(el, o) {
   b.out.forEach(v => { s += '<circle class="ptout" cx="' + X(v).toFixed(1) + '" cy="' + cy + '" r="5"><title>' + sg(v, 5) + ' (fuera de 1,5·RIC)</title></circle>'; });
   (o.excl || []).forEach(v => { s += '<circle class="ptx" cx="' + X(v).toFixed(1) + '" cy="' + (cy + h / 2 + 12) + '" r="4.5"><title>' + sg(v, 5) + ' (excluido)</title></circle>'; });
   const mx = X(o.mean);
-  s += '<polygon class="diamond" points="' + mx + ',' + (cy - 7) + ' ' + (mx + 7) + ',' + cy + ' ' + mx + ',' + (cy + 7) + ' ' + (mx - 7) + ',' + cy + '"><title>Media ' + sg(o.mean, 5) + '</title></polygon>' +
+  s += '<polygon class="diamond" points="' + mx + ',' + (cy - 7) + ' ' + (mx + 7) + ',' + cy + ' ' + mx + ',' + (cy + 7) + ' ' + (mx - 7) + ',' + cy + '"><title>Promedio ' + sg(o.mean, 5) + '</title></polygon>' +
     '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(o.label) + '</text></svg>';
   el.innerHTML = s;
 }
@@ -1556,16 +1556,16 @@ function statRows(a, b, unit) {
   const ci = (c, f) => c ? f(c) : '—';
   const rows = [
     ['n', d => String(d.n)],
-    ['Resultado: media ± U (95 %, k = t)', d => { const q = d.ci95 && meanSE(d.mean, d.ci95.half); return q ? '<strong>' + q.text + '</strong> (k = ' + fmt(d.ci95.half / d.se, 3) + ')' : '—'; }],
-    ['Resultado: media ± U (99 %, k = t)', d => { const q = d.ci99 && meanSE(d.mean, d.ci99.half); return q ? q.text + ' (k = ' + fmt(d.ci99.half / d.se, 3) + ')' : '—'; }],
-    ['Resultado: media ± EEM (k = 1)', d => { const q = meanSE(d.mean, d.se); return q ? q.text : '—'; }],
-    ['Media', d => sg(d.mean, 6)],
+    ['Resultado: promedio ± U (95 %, k = t)', d => { const q = d.ci95 && meanSE(d.mean, d.ci95.half); return q ? '<strong>' + q.text + '</strong> (k = ' + fmt(d.ci95.half / d.se, 3) + ')' : '—'; }],
+    ['Resultado: promedio ± U (99 %, k = t)', d => { const q = d.ci99 && meanSE(d.mean, d.ci99.half); return q ? q.text + ' (k = ' + fmt(d.ci99.half / d.se, 3) + ')' : '—'; }],
+    ['Resultado: promedio ± EEM (k = 1)', d => { const q = meanSE(d.mean, d.se); return q ? q.text : '—'; }],
+    ['Promedio', d => sg(d.mean, 6)],
     ['Mediana', d => sg(d.median, 6)],
     ['Desviación estándar (s)', d => sg(d.sd, 5)],
-    ['RSD (s / media)', d => Number.isFinite(d.rsd) ? fmt(d.rsd, 2) + ' %' : '—'],
-    ['Error estándar de la media', d => sg(d.se, 4)],
-    ['IC 95 % de la media', d => ci(d.ci95, c => sg(c.lo, 6) + ' a ' + sg(c.hi, 6))],
-    ['IC 99 % de la media', d => ci(d.ci99, c => sg(c.lo, 6) + ' a ' + sg(c.hi, 6))],
+    ['RSD (s / promedio)', d => Number.isFinite(d.rsd) ? fmt(d.rsd, 2) + ' %' : '—'],
+    ['Error estándar del promedio', d => sg(d.se, 4)],
+    ['IC 95 % del promedio', d => ci(d.ci95, c => sg(c.lo, 6) + ' a ' + sg(c.hi, 6))],
+    ['IC 99 % del promedio', d => ci(d.ci99, c => sg(c.lo, 6) + ' a ' + sg(c.hi, 6))],
     ['Semiamplitud IC 95 % · IC 99 %', d => d.ci95 ? '± ' + sg(d.ci95.half, 4) + ' · ± ' + sg(d.ci99.half, 4) : '—'],
     ['Mínimo · máximo', d => sg(d.min, 6) + ' · ' + sg(d.max, 6)],
     ['Rango', d => sg(d.range, 5)],
@@ -1591,21 +1591,21 @@ function run() {
   h += '<div class="card"><div class="step"><h2>Resumen</h2><span class="pills">' + pill('info', 'n = ' + dsc.n) + pill('info', 'RSD = ' + fmt(dsc.rsd, 2) + ' %') +
     (r.norm ? pill(r.normal ? 'ok' : 'warn', r.normal ? 'Distribución compatible con la normal' : 'Normalidad rechazada') : '') + (o.flagged ? pill('warn', 'Atípico pendiente: ' + sg(o.value, 5)) : pill('ok', 'Sin atípicos')) + '</span></div>' +
     '<p class="stat" style="font-size:1.25rem;color:var(--ink);font-weight:600;margin-top:10px">' + esc(name) + ': ' + (r95 ? r95.text : sg(dsc.mean, 6)) + '</p>' +
-    '<p class="note" style="margin-top:2px">Media ± U con 95 % de confianza: U = k·EEM, con EEM = s / √n = ' + sg(dsc.se, 4) + ' y factor de cobertura k = t(0,975; ' + (dsc.n - 1) + ') = ' + fmt(k95, 3) + ' (la t de Student, porque son pocos datos). U con 2 cifras significativas y la media con los mismos decimales. Con 99 %: ' + (r99 ? r99.text + ' (k = ' + fmt(k99, 3) + ')' : '—') + '.</p>' +
-    '<div class="prose"><p>La media es <strong>' + (rep ? rep.m : sg(dsc.mean, 6)) + '</strong>, con una desviación estándar de ' + sg(dsc.sd, 4) + ' (RSD ' + fmt(dsc.rsd, 2) + ' %), un error estándar de la media de ' + (rep ? rep.u : sg(dsc.se, 2)) + ' y una incertidumbre expandida U = k·EEM de ' + (r95 ? r95.u : '—') + ' (k = ' + fmt(k95, 3) + '). ' +
-    (dsc.ci95 ? 'Con 95 % de confianza la media verdadera está entre ' + sg(dsc.ci95.lo, 6) + ' y ' + sg(dsc.ci95.hi, 6) + '; con 99 %, entre ' + sg(dsc.ci99.lo, 6) + ' y ' + sg(dsc.ci99.hi, 6) + ' (más ancho, porque pedimos más certeza). ' : '') +
-    (r.normal ? 'Los datos son compatibles con una distribución normal, por lo que la media y la desviación estándar describen bien la serie y los intervalos t son válidos.' : r.norm ? 'Se rechaza la normalidad: conviene describir la serie con la mediana (' + sg(dsc.median, 6) + ') y la desviación robusta (' + sg(dsc.sRob, 5) + '), y tomar con cautela los intervalos t.' : '') + '</p>' +
+    '<p class="note" style="margin-top:2px">Promedio ± U con 95 % de confianza: U = k·EEM, con EEM = s / √n = ' + sg(dsc.se, 4) + ' y factor de cobertura k = t(0,975; ' + (dsc.n - 1) + ') = ' + fmt(k95, 3) + ' (la t de Student, porque son pocos datos). U con 2 cifras significativas y el promedio con los mismos decimales. Con 99 %: ' + (r99 ? r99.text + ' (k = ' + fmt(k99, 3) + ')' : '—') + '.</p>' +
+    '<div class="prose"><p>El promedio es <strong>' + (rep ? rep.m : sg(dsc.mean, 6)) + '</strong>, con una desviación estándar de ' + sg(dsc.sd, 4) + ' (RSD ' + fmt(dsc.rsd, 2) + ' %), un error estándar del promedio de ' + (rep ? rep.u : sg(dsc.se, 2)) + ' y una incertidumbre expandida U = k·EEM de ' + (r95 ? r95.u : '—') + ' (k = ' + fmt(k95, 3) + '). ' +
+    (dsc.ci95 ? 'Con 95 % de confianza el promedio verdadero está entre ' + sg(dsc.ci95.lo, 6) + ' y ' + sg(dsc.ci95.hi, 6) + '; con 99 %, entre ' + sg(dsc.ci99.lo, 6) + ' y ' + sg(dsc.ci99.hi, 6) + ' (más ancho, porque pedimos más certeza). ' : '') +
+    (r.normal ? 'Los datos son compatibles con una distribución normal, por lo que el promedio y la desviación estándar describen bien la serie y los intervalos t son válidos.' : r.norm ? 'Se rechaza la normalidad: conviene describir la serie con la mediana (' + sg(dsc.median, 6) + ') y la desviación robusta (' + sg(dsc.sRob, 5) + '), y tomar con cautela los intervalos t.' : '') + '</p>' +
     (nOut ? '<p>Se excluyeron ' + nOut + ' valor' + (nOut > 1 ? 'es' : '') + ' atípico' + (nOut > 1 ? 's' : '') + ' (' + removed.map(v => sg(v, 5)).join(', ') + '); la tabla compara los estadísticos con y sin ellos.</p>' : '') + '</div>' +
     '<div class="row"><button type="button" data-copy="1">Copiar resultados</button></div></div>';
-  h += '<div class="card"><h3>Estadísticos</h3>' + statRows(dsc, dall) + '<p class="note">Los intervalos de confianza usan la t de Student con n − 1 grados de libertad. El RSD (coeficiente de variación) expresa la dispersión relativa a la media.</p></div>';
+  h += '<div class="card"><h3>Estadísticos</h3>' + statRows(dsc, dall) + '<p class="note">Los intervalos de confianza usan la t de Student con n − 1 grados de libertad. El RSD (coeficiente de variación) expresa la dispersión relativa al promedio.</p></div>';
   h += '<div class="card"><div class="step"><h3>Histograma</h3></div><div class="chart" id="c-hist" role="img" aria-label="Histograma de los datos con la curva normal ajustada"></div>' +
-    '<div class="legend"><span><i style="background:var(--accent);opacity:.55"></i>Frecuencia por clase</span><span><span style="display:inline-block;width:20px;border-top:2px solid var(--ink);vertical-align:3px;margin-right:6px"></span>Curva normal (media y s de los datos)</span><span><span style="display:inline-block;width:20px;border-top:2px dashed var(--ink);vertical-align:3px;margin-right:6px"></span>Media</span></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.55"></i>Frecuencia por clase</span><span><span style="display:inline-block;width:20px;border-top:2px solid var(--ink);vertical-align:3px;margin-right:6px"></span>Curva normal (promedio y s de los datos)</span><span><span style="display:inline-block;width:20px;border-top:2px dashed var(--ink);vertical-align:3px;margin-right:6px"></span>Promedio</span></div>' +
     '<p class="note">Si las barras siguen la curva de forma aproximada y son simétricas, la normalidad es razonable; con pocos datos el histograma es solo orientativo (mirá también el gráfico cuantil-cuantil de la depuración).</p></div>';
-  h += '<div class="card"><h3>Puntos con la media y los intervalos de confianza</h3><div class="chart" id="c-dot" role="img" aria-label="Diagrama de puntos con la media y los intervalos de confianza de 95 y 99 por ciento"></div>' +
-    '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Dato</span><span><i style="background:var(--ok);height:6px;vertical-align:3px"></i>IC 95 %</span><span><i style="background:var(--ok);height:2px;vertical-align:5px;opacity:.7"></i>IC 99 %</span><span><i style="background:var(--ink);transform:rotate(45deg) scale(.8)"></i>Media</span>' + (nOut ? '<span><i style="background:transparent;border:1.5px solid var(--muted);border-radius:50%"></i>Excluido</span>' : '') + '</div>' +
-    '<p class="note">El intervalo describe la incertidumbre de la media, no la dispersión de los datos: se estrecha al aumentar n.</p></div>';
+  h += '<div class="card"><h3>Puntos con el promedio y los intervalos de confianza</h3><div class="chart" id="c-dot" role="img" aria-label="Diagrama de puntos con el promedio y los intervalos de confianza de 95 y 99 por ciento"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Dato</span><span><i style="background:var(--ok);height:6px;vertical-align:3px"></i>IC 95 %</span><span><i style="background:var(--ok);height:2px;vertical-align:5px;opacity:.7"></i>IC 99 %</span><span><i style="background:var(--ink);transform:rotate(45deg) scale(.8)"></i>Promedio</span>' + (nOut ? '<span><i style="background:transparent;border:1.5px solid var(--muted);border-radius:50%"></i>Excluido</span>' : '') + '</div>' +
+    '<p class="note">El intervalo describe la incertidumbre del promedio, no la dispersión de los datos: se estrecha al aumentar n.</p></div>';
   h += '<div class="card"><h3>Caja y bigotes</h3><div class="chart" id="c-box" role="img" aria-label="Diagrama de caja y bigotes"></div>' +
-    '<div class="legend"><span><i style="background:var(--accent);opacity:.3;border:1.5px solid var(--accent)"></i>Caja: Q1 a Q3</span><span><i style="background:var(--ink);height:3px;vertical-align:4px"></i>Mediana</span><span><i style="background:var(--ink);transform:rotate(45deg) scale(.8)"></i>Media</span><span><i style="background:var(--sig);border-radius:50%"></i>Fuera de 1,5·RIC</span></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.3;border:1.5px solid var(--accent)"></i>Caja: Q1 a Q3</span><span><i style="background:var(--ink);height:3px;vertical-align:4px"></i>Mediana</span><span><i style="background:var(--ink);transform:rotate(45deg) scale(.8)"></i>Promedio</span><span><i style="background:var(--sig);border-radius:50%"></i>Fuera de 1,5·RIC</span></div>' +
     '<p class="note">Los bigotes llegan hasta el dato más lejano dentro de 1,5·RIC; los puntos naranja quedan por fuera (criterio gráfico de Tukey, distinto de Grubbs). Mediana ' + sg(dsc.median, 6) + ' · Q1 ' + sg(dsc.q1, 6) + ' · Q3 ' + sg(dsc.q3, 6) + '.</p></div>';
   out.innerHTML = h;
   const axis = axisFor(x, 0.12), label = name, inAx = v => v >= axis.min && v <= axis.max, exIn = removed.filter(inAx);
@@ -1624,7 +1624,7 @@ function copyBody() {
   if (!LAST) return '';
   const { dsc, r, name } = LAST, c = dsc;
   const q = c.ci95 && meanSE(c.mean, c.ci95.half);
-  return [name + (q ? ': ' + q.text + ' (media ± U, U = k·s/√n, k = t(0,975; ' + (c.n - 1) + ') = ' + fmt(c.ci95.half / c.se, 3) + ')' : ''), 'n = ' + c.n + ' · media = ' + sg(c.mean, 6) + ' · mediana = ' + sg(c.median, 6), 's = ' + sg(c.sd, 5) + ' · RSD = ' + fmt(c.rsd, 2) + ' %',
+  return [name + (q ? ': ' + q.text + ' (promedio ± U, U = k·s/√n, k = t(0,975; ' + (c.n - 1) + ') = ' + fmt(c.ci95.half / c.se, 3) + ')' : ''), 'n = ' + c.n + ' · promedio = ' + sg(c.mean, 6) + ' · mediana = ' + sg(c.median, 6), 's = ' + sg(c.sd, 5) + ' · RSD = ' + fmt(c.rsd, 2) + ' %',
     c.ci95 ? 'IC 95 %: ' + sg(c.ci95.lo, 6) + ' a ' + sg(c.ci95.hi, 6) + ' · IC 99 %: ' + sg(c.ci99.lo, 6) + ' a ' + sg(c.ci99.hi, 6) : '',
     r.norm ? 'Shapiro-Wilk: W = ' + fmt(r.norm.W, 4) + ', ' + pEq(r.norm.p) : '', r.removed.length ? 'Atípicos excluidos: ' + r.removed.map(i => sg(r.raw[i], 5)).join(', ') : 'Sin exclusiones'].filter(Boolean).join('\n');
 }
@@ -1653,7 +1653,7 @@ $('#formulas').innerHTML =
   '<div class="formula">\\(\\displaystyle \\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i,\\qquad s = \\sqrt{\\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}{n-1}}\\)</div>' +
   '<div class="formula">\\(\\displaystyle RSD = \\frac{s}{|\\bar{x}|}\\times 100,\\qquad EEM = \\frac{s}{\\sqrt{n}}\\)</div>' +
   '<div class="formula">\\(\\displaystyle U = k\\,EEM = t_{\\alpha/2;\\,n-1}\\,\\frac{s}{\\sqrt{n}},\\qquad \\text{Resultado} = \\bar{x} \\pm U\\)</div>' +
-  '<p>El factor de cobertura k es la t de Student con n − 1 grados de libertad (no 2), porque con pocos datos la desviación estándar es incierta: por ejemplo, con n = 6 y 95 % de confianza k = 2,571. U se informa con 2 cifras significativas y la media con los mismos decimales.</p>' +
+  '<p>El factor de cobertura k es la t de Student con n − 1 grados de libertad (no 2), porque con pocos datos la desviación estándar es incierta: por ejemplo, con n = 6 y 95 % de confianza k = 2,571. U se informa con 2 cifras significativas y el promedio con los mismos decimales.</p>' +
   '<div class="formula">\\(\\displaystyle IC = \\bar{x} \\pm t_{\\alpha/2;\\,n-1}\\,\\frac{s}{\\sqrt{n}}\\qquad(\\alpha = 0{,}05 \\text{ para 95 \\%};\\ \\alpha = 0{,}01 \\text{ para 99 \\%})\\)</div>' +
   '<div class="formula">\\(\\displaystyle RIC = Q_3 - Q_1,\\qquad \\text{bigotes dentro de } [Q_1 - 1{,}5\\,RIC,\; Q_3 + 1{,}5\\,RIC]\\)</div>' +
   '<div class="formula">\\(\\displaystyle s_{\\mathrm{rob}} = 1{,}4826\\cdot MAD,\\qquad MAD = \\operatorname{mediana}\\,|x_i - \\tilde{x}|\\)</div>' +
