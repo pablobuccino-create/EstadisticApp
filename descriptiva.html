@@ -248,7 +248,7 @@ html.proyector svg text { font-weight: 500; }
       <h2 id="h-d">Datos</h2>
       <div class="field"><label for="d-name">Variable (opcional)</label><input id="d-name" autocomplete="off"></div>
       <div class="field"><label for="d-ex">Ejemplo</label>
-        <select id="d-ex"><option value="0">Pureza por HPLC (datos normales)</option><option value="1">Con un valor atípico</option><option value="2">Distribución asimétrica (no normal)</option><option value="3">Serie corta (n = 6)</option><option value="4">Serie larga (n = 24)</option></select></div>
+        <select id="d-ex"><option value="-1" selected>Mis propios datos</option><option value="0">Pureza por HPLC (datos normales)</option><option value="1">Con un valor atípico</option><option value="2">Distribución asimétrica (no normal)</option><option value="3">Serie corta (n = 6)</option><option value="4">Serie larga (n = 24)</option></select></div>
       <div class="field"><label for="d-vals">Valores</label><textarea id="d-vals" rows="8" spellcheck="false"></textarea><span class="count" id="d-count"></span></div>
       <div class="field"><label for="d-bins">Clases del histograma</label>
         <select id="d-bins"><option value="0" selected>Automático (regla de Sturges)</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="15">15</option></select></div>
@@ -1628,7 +1628,12 @@ function copyBody() {
     c.ci95 ? 'IC 95 %: ' + sg(c.ci95.lo, 6) + ' a ' + sg(c.ci95.hi, 6) + ' · IC 99 %: ' + sg(c.ci99.lo, 6) + ' a ' + sg(c.ci99.hi, 6) : '',
     r.norm ? 'Shapiro-Wilk: W = ' + fmt(r.norm.W, 4) + ', ' + pEq(r.norm.p) : '', r.removed.length ? 'Atípicos excluidos: ' + r.removed.map(i => sg(r.raw[i], 5)).join(', ') : 'Sin exclusiones'].filter(Boolean).join('\n');
 }
-function loadEx() { const e = EX[Number($('#d-ex').value)]; $('#d-name').value = e.n; $('#d-vals').value = e.v.join('\n'); run(); }
+function loadEx(ev) {
+  let i = Number($('#d-ex').value);
+  if (i < 0 && ev && ev.type === 'click') { i = 0; $('#d-ex').value = '0'; }  // el botón carga el primer ejemplo
+  if (i < 0) { $('#d-name').value = ''; $('#d-vals').value = ''; run(); $('#d-vals').focus(); return; }
+  const e = EX[i]; $('#d-name').value = e.n; $('#d-vals').value = e.v.join('\n'); run();
+}
 
 let tm; const sched = () => { clearTimeout(tm); tm = setTimeout(run, 200); };
 ['#d-vals', '#d-name'].forEach(s => $(s).addEventListener('input', sched));
@@ -1655,7 +1660,7 @@ $('#formulas').innerHTML =
   '<div class="formula">\\(\\displaystyle G = \\frac{\\max_i |x_i - \\bar{x}|}{s},\\qquad G_{\\mathrm{crit}} = \\frac{n-1}{\\sqrt{n}}\\sqrt{\\frac{t^2}{n-2+t^2}},\\quad t = t_{\\alpha/(2n);\\,n-2}\\)</div>' +
   '<div class="formula">\\(\\displaystyle W = \\frac{\\left(\\sum_i a_i\\,x_{(i)}\\right)^2}{\\sum_i (x_i - \\bar{x})^2}\\)</div>' +
   '<p>Grubbs, z-score y Dixon buscan atípicos de a uno y se reevalúan tras cada exclusión; Shapiro-Wilk (p ≥ α) no rechaza la normalidad. La regla práctica indica revisar la causa si se excluye más del 10 % de los datos.</p>';
-loadEx();
+run();
 
 </script>
 <script>
